@@ -306,7 +306,7 @@
                       <span class="walk-badge">🚶 ${spot.walkFromHotel}</span>
                     </div>
                     <h4 class="spot-name">${spot.name}</h4>
-                    ${spot.metro ? `<div class="metro-badge">🚇 ${spot.metro}</div>` : ""}
+                    ${spot.metro ? `<div class="metro-badge"><span class="metro-badge-icon">🚇</span><span>${spot.metro}</span></div>` : ""}
                     <p class="spot-desc">${spot.description}</p>
                     <div class="spot-actions">
                       <a class="btn-action btn-maps" href="${mapsUrl(spot.mapsQuery)}" target="_blank" rel="noopener">
@@ -413,11 +413,14 @@
             h.nearestMetro
               ? `
             <div class="hotel-metro-box">
-              <div>
-                <strong>🚇 Transporte más cercano</strong>
-                <span>${h.nearestMetro.name} · ${h.nearestMetro.walk}</span>
+              <div class="hotel-metro-head">
+                <span class="hotel-metro-badge" aria-hidden="true">${h.cityId === "venecia" ? "⛴" : "M"}</span>
+                <div>
+                  <strong>Transporte más cercano</strong>
+                  <span>${h.nearestMetro.name} · ${h.nearestMetro.walk}</span>
+                </div>
               </div>
-              <a class="btn-mini-link" href="${mapsUrl(h.nearestMetro.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
+              <a class="btn-mini-link" href="${mapsUrl(h.nearestMetro.mapsQuery)}" target="_blank" rel="noopener">📍 Ver estación en Maps</a>
             </div>
           `
               : ""
@@ -627,11 +630,12 @@
   function setupMetroToggle() {
     const btn = document.getElementById("btn-toggle-metros");
     if (!btn) return;
+    btn.textContent = showMetros ? "🚇 Metros en el mapa: Mostrando" : "🚇 Metros en el mapa: Ocultos";
     btn.addEventListener("click", () => {
       showMetros = !showMetros;
       btn.classList.toggle("active", showMetros);
       btn.setAttribute("aria-pressed", String(showMetros));
-      btn.textContent = showMetros ? "🚇 Metros: Sí" : "🚇 Metros: No";
+      btn.textContent = showMetros ? "🚇 Metros en el mapa: Mostrando" : "🚇 Metros en el mapa: Ocultos";
       updateMapForCity(mapCityId);
     });
   }
@@ -696,14 +700,24 @@
       if (showMetros) {
         metros.forEach((mt) => {
           const isVap = mt.type === "vaporetto";
+          const shortStation = mt.name
+            .replace(/^Metro y Cercanías\s+/i, "")
+            .replace(/^Metro \/ RER\s+/i, "")
+            .replace(/^Metro\s+/i, "")
+            .replace(/^Vaporetto\s+/i, "")
+            .replace(/^Estación\s+/i, "")
+            .replace(/^Tranvía \/ Bus\s+/i, "")
+            .split("(")[0]
+            .split("–")[0]
+            .trim();
           const metroIcon = L.divIcon({
             className: "custom-pin",
-            html: `<div class="metro-pin ${isVap ? "is-vaporetto" : ""}">${isVap ? "⛴" : "M"}</div>`,
-            iconSize: [28, 28],
-            iconAnchor: [14, 14]
+            html: `<div class="metro-pin-pill ${isVap ? "is-vaporetto" : ""}"><span class="metro-pin-m">${isVap ? "⛴" : "M"}</span><span>${shortStation}</span></div>`,
+            iconSize: [120, 28],
+            iconAnchor: [60, 14]
           });
 
-          const m = L.marker([mt.lat, mt.lng], { icon: metroIcon, zIndexOffset: 200 })
+          const m = L.marker([mt.lat, mt.lng], { icon: metroIcon, zIndexOffset: 420 })
             .addTo(markersLayer)
             .bindPopup(
               `<strong>${isVap ? "⛴️" : "🚇"} ${mt.name}</strong><br>Líneas: <strong>${mt.lines}</strong><br>${mt.note}<br><a href="${mapsUrl(mt.mapsQuery)}" target="_blank" rel="noopener" style="color:#1D5FA7;font-weight:700;">Ver estación en Google Maps →</a>`
@@ -907,13 +921,21 @@
       const label = cityId === "venecia" ? "⛴️ Paradas de Vaporetto cercanas" : "🚇 Estaciones de Metro cercanas";
       items.push(`<div class="map-section-subtitle">${label} (${metros.length})</div>`);
       metros.forEach((mt) => {
+        const isVap = mt.type === "vaporetto";
         items.push(`
-          <div class="map-place-item is-metro" data-focus-key="metro-${mt.id}">
-            <div class="map-place-text">
-              <strong>${mt.type === "vaporetto" ? "⛴️" : "🚇"} ${mt.name} (${mt.lines})</strong>
-              <span>${mt.note}</span>
+          <div class="metro-card-item ${isVap ? "is-vaporetto" : ""}" data-focus-key="metro-${mt.id}">
+            <div class="metro-card-top">
+              <span class="metro-card-badge" aria-hidden="true">${isVap ? "⛴" : "M"}</span>
+              <div class="metro-card-info">
+                <span class="metro-card-name">${mt.name}</span>
+                <span class="metro-lines-pill">${mt.lines}</span>
+              </div>
             </div>
-            <a class="btn-mini-link" href="${mapsUrl(mt.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
+            <div class="metro-card-note">${mt.note}</div>
+            <div class="metro-card-actions">
+              <button type="button" class="btn-step-ctrl" data-focus-btn="metro-${mt.id}">🗺️ Ver en el mapa</button>
+              <a class="btn-step-ctrl" href="${mapsUrl(mt.mapsQuery)}" target="_blank" rel="noopener">📍 Abrir en Maps</a>
+            </div>
           </div>
         `);
       });
@@ -928,6 +950,18 @@
         const m = markersByKey[row.dataset.focusKey];
         if (m && leafletMap) {
           leafletMap.setView(m.getLatLng(), 15, { animate: true });
+          m.openPopup();
+          document.getElementById("leaflet-map").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+
+    listEl.querySelectorAll("[data-focus-btn]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const m = markersByKey[btn.dataset.focusBtn];
+        if (m && leafletMap) {
+          leafletMap.setView(m.getLatLng(), 16, { animate: true });
           m.openPopup();
           document.getElementById("leaflet-map").scrollIntoView({ behavior: "smooth", block: "center" });
         }

@@ -512,41 +512,77 @@ button {
 }
 
 .metro-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--blue);
   background: var(--blue-soft);
   border: 1px solid #C8DDF2;
-  padding: 4px 10px;
-  border-radius: 8px;
-  margin-bottom: 9px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.metro-badge-icon {
+  flex-shrink: 0;
+  line-height: 1.35;
 }
 
 .hotel-metro-box {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 10px;
   background: var(--blue-soft);
-  border: 1px solid #C8DDF2;
+  border: 1.5px solid #C8DDF2;
   border-radius: var(--radius-md);
-  padding: 10px 13px;
+  padding: 12px 13px;
   margin-bottom: 12px;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
+}
+
+.hotel-metro-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.hotel-metro-badge {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  background: #1D5FA7;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
 }
 
 .hotel-metro-box strong {
   display: block;
   color: var(--blue);
+  font-size: 0.86rem;
 }
 
 .hotel-metro-box span {
   display: block;
-  color: var(--ink-muted);
-  font-size: 0.8rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.hotel-metro-box .btn-mini-link {
+  align-self: flex-start;
+  border-color: #1D5FA7;
+  color: #1D5FA7;
 }
 
 .spot-name {
@@ -755,22 +791,20 @@ button {
 
 .map-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 10px;
   margin-bottom: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 9px 12px;
+  padding: 11px 12px;
 }
 
 .map-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 14px;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--ink-muted);
@@ -976,14 +1010,19 @@ button {
 }
 
 .btn-metro-toggle {
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
   border: 1.5px solid #1D5FA7;
   background: #FFFFFF;
   color: #1D5FA7;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .btn-metro-toggle.active {
@@ -1006,6 +1045,14 @@ button {
 }
 
 /* Pines ilustrados en el mapa */
+.custom-pin {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .landmark-pin-wrap {
   display: flex;
   flex-direction: column;
@@ -1044,25 +1091,126 @@ button {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-.metro-pin {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+.metro-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   background: #1D5FA7;
   color: #FFFFFF;
-  border: 2.5px solid #FFFFFF;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 2px solid #FFFFFF;
+  border-radius: 999px;
+  padding: 3px 8px 3px 4px;
+  box-shadow: 0 3px 9px rgba(15, 35, 65, 0.35);
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.metro-pin.is-vaporetto {
+.metro-pin-pill.is-vaporetto {
   background: #0F766E;
-  font-size: 14px;
+}
+
+.metro-pin-m {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #1D5FA7;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.metro-pin-pill.is-vaporetto .metro-pin-m {
+  color: #0F766E;
+}
+
+.metro-card-item {
+  background: #F6FAFF;
+  border: 1.5px solid #C8DDF2;
+  border-left: 4px solid #1D5FA7;
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.metro-card-item.is-vaporetto {
+  background: #F2FAF9;
+  border-color: #B6DDD8;
+  border-left-color: #0F766E;
+}
+
+.metro-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.metro-card-badge {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  background: #1D5FA7;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.metro-card-item.is-vaporetto .metro-card-badge {
+  background: #0F766E;
+}
+
+.metro-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.metro-card-name {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.metro-lines-pill {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #1D5FA7;
+  background: #E2EEF9;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.metro-card-item.is-vaporetto .metro-lines-pill {
+  color: #0F766E;
+  background: #D7F0EC;
+}
+
+.metro-card-note {
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.metro-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .map-places-list {
