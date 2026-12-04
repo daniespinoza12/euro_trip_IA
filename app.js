@@ -10,9 +10,11 @@
   let selectedCategory = "all";
   let checklistFilter = "all";
   let mapCityId = "barcelona";
+  let mapDayDate = "2026-12-15"; // Primer día completo de Barcelona por defecto
   let showMetros = true;
   let leafletMap = null;
   let markersLayer = null;
+  let routeLayer = null;
   let markersByKey = {};
 
   // Pequeñas ilustraciones SVG para destacar las atracciones más importantes en el mapa
@@ -52,13 +54,24 @@
           visited: parsed.visited || {},
           boughtTickets: parsed.boughtTickets || {},
           checkedItems: parsed.checkedItems || {},
-          customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : []
+          customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : [],
+          dayRouteOrder: parsed.dayRouteOrder || {},
+          omittedSpots: parsed.omittedSpots || {}
         };
       }
     } catch (e) {
       // Ignorar si localStorage no está disponible
     }
-    return { fontLevel: 0, favorites: {}, visited: {}, boughtTickets: {}, checkedItems: {}, customChecklist: [] };
+    return {
+      fontLevel: 0,
+      favorites: {},
+      visited: {},
+      boughtTickets: {},
+      checkedItems: {},
+      customChecklist: [],
+      dayRouteOrder: {},
+      omittedSpots: {}
+    };
   }
 
   function saveState() {
@@ -430,7 +443,83 @@
       .join("");
   }
 
-  // ---------- Vista Mapa ----------
+  // ---------- Vista Mapa y Recorrido por Día ----------
+  function getDaysForCity(cityId) {
+    return TRIP_DATA.days.filter((d) => d.cityId === cityId && d.spots && d.spots.length > 0);
+  }
+
+  function getDefaultDayForCity(cityId) {
+    const cityDays = getDaysForCity(cityId);
+    if (cityDays.length === 0) return "all";
+    // Preferir el primer día con 2+ actividades para que el recorrido se vea de inmediato
+    const fullDay = cityDays.find((d) => d.spots.length >= 2);
+    return fullDay ? fullDay.date : cityDays[0].date;
+  }
+
+  function getOrderedSpotsForDay(day) {
+    if (!day || !day.spots) return [];
+    const savedOrder = state.dayRouteOrder[day.date];
+    const validSpots = day.spots.filter((s) => typeof s.lat === "number" && typeof s.lng === "number");
+    if (!Array.isArray(savedOrder) || savedOrder.length === 0) {
+      return validSpots;
+    }
+    const byId = {};
+    validSpots.forEach((s) => {
+      byId[s.id] = s;
+    });
+    const ordered = [];
+    savedOrder.forEach((id) => {
+      if (byId[id]) {
+        ordered.push(byId[id]);
+        delete byId[id];
+      }
+    });
+    Object.values(byId).forEach((s) => ordered.push(s));
+    return ordered;
+  }
+
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const toRad = (v) => (v * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function getSuggestedTimeSlot(index, total) {
+    if (total <= 1) return "🕐 Paseo principal";
+    if (index === 0) return "🌅 Mañana";
+    if (index === total - 1 && total >= 3) return "🌆 Atardecer / Noche";
+    if (index === 1 && total === 2) return "☀️ Tarde";
+    if (index === 1) return "☀️ Mediodía";
+    return "🌤️ Tarde";
+  }
+
+  function buildGoogleMapsRouteUrl(hotel, activeSpots) {
+    if (!activeSpots || activeSpots.length === 0) {
+      return hotel ? mapsUrl(hotel.mapsQuery) : "#";
+    }
+    const points = [];
+    if (hotel) points.push(`${hotel.lat},${hotel.lng}`);
+    activeSpots.forEach((s) => points.push(`${s.lat},${s.lng}`));
+
+    if (points.length === 1) {
+      return mapsUrl(activeSpots[0].mapsQuery);
+    }
+
+    const origin = points[0];
+    const destination = points[points.length - 1];
+    const waypoints = points.slice(1, -1);
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=walking`;
+    if (waypoints.length > 0) {
+      url += `&waypoints=${encodeURIComponent(waypoints.join("|"))}`;
+    }
+    return url;
+  }
+
   function renderMapCityChips() {
     const row = document.getElementById("map-city-row");
     row.innerHTML = TRIP_DATA.cities
@@ -446,7 +535,33 @@
     row.querySelectorAll(".chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapCityId = btn.dataset.mapCity;
+        mapDayDate = getDefaultDayForCity(mapCityId);
         renderMapCityChips();
+        renderMapDayChips();
+        updateMapForCity(mapCityId);
+      });
+    });
+  }
+
+  function renderMapDayChips() {
+    const row = document.getElementById("map-day-row");
+    if (!row) return;
+    const cityDays = getDaysForCity(mapCityId);
+
+    const chips = [
+      `<button type="button" class="chip ${mapDayDate === "all" ? "active" : ""}" data-map-day="all">🗺️ Toda la ciudad</button>`
+    ];
+    cityDays.forEach((d) => {
+      chips.push(
+        `<button type="button" class="chip ${mapDayDate === d.date ? "active" : ""}" data-map-day="${d.date}">👣 ${d.dateLabel}</button>`
+      );
+    });
+
+    row.innerHTML = chips.join("");
+    row.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mapDayDate = btn.dataset.mapDay;
+        renderMapDayChips();
         updateMapForCity(mapCityId);
       });
     });
@@ -455,7 +570,7 @@
   function initOrUpdateMap() {
     if (typeof L === "undefined") {
       document.getElementById("leaflet-map").innerHTML =
-        '<div style="padding:24px;text-align:center;color:#4A5568;">El mapa interactivo requiere conexión a internet. Puedes usar la lista de abajo para abrir cualquier punto directo en Google Maps.</div>';
+        '<div style="padding:24px;text-align:center;color:#4A5568;">El mapa interactivo requiere conexión a internet. Puedes usar el cronograma de abajo para abrir cualquier punto o la ruta completa en Google Maps.</div>';
       renderMapPlacesList(mapCityId);
       return;
     }
@@ -471,6 +586,7 @@
         maxZoom: 18
       }).addTo(leafletMap);
 
+      routeLayer = L.layerGroup().addTo(leafletMap);
       markersLayer = L.layerGroup().addTo(leafletMap);
     } else {
       leafletMap.invalidateSize();
@@ -482,6 +598,15 @@
   function getCityPlaces(cityId) {
     const hotel = TRIP_DATA.hotels.find((h) => h.cityId === cityId);
     const metros = (TRIP_DATA.metrosByCity && TRIP_DATA.metrosByCity[cityId]) || [];
+
+    if (mapDayDate !== "all") {
+      const day = TRIP_DATA.days.find((d) => d.cityId === cityId && d.date === mapDayDate);
+      if (day) {
+        const orderedSpots = getOrderedSpotsForDay(day).map((s) => ({ ...s, dayLabel: day.dateLabel }));
+        return { hotel, spots: orderedSpots, metros, selectedDay: day };
+      }
+    }
+
     const spots = [];
     const seen = new Set();
 
@@ -496,7 +621,7 @@
         });
       });
 
-    return { hotel, spots, metros };
+    return { hotel, spots, metros, selectedDay: null };
   }
 
   function setupMetroToggle() {
@@ -513,19 +638,50 @@
 
   function updateMapForCity(cityId) {
     const city = TRIP_DATA.cities.find((c) => c.id === cityId);
-    const { hotel, spots, metros } = getCityPlaces(cityId);
+    const { hotel, spots, metros, selectedDay } = getCityPlaces(cityId);
     markersByKey = {};
+
+    const activeRouteSpots = selectedDay
+      ? spots.filter((s) => !state.omittedSpots[s.id])
+      : spots;
 
     if (leafletMap && markersLayer) {
       markersLayer.clearLayers();
+      if (routeLayer) routeLayer.clearLayers();
       const bounds = [];
+
+      // Dibujar línea de recorrido propuesto cuando hay un día seleccionado
+      if (selectedDay && routeLayer && activeRouteSpots.length > 0) {
+        const routeCoords = [];
+        if (hotel) routeCoords.push([hotel.lat, hotel.lng]);
+        activeRouteSpots.forEach((s) => routeCoords.push([s.lat, s.lng]));
+
+        if (routeCoords.length >= 2) {
+          // Halo blanco suave para máxima legibilidad sobre el mapa
+          L.polyline(routeCoords, {
+            color: "#FFFFFF",
+            weight: 7,
+            opacity: 0.85,
+            lineJoin: "round"
+          }).addTo(routeLayer);
+
+          // Línea punteada terracota/navy del recorrido propuesto
+          L.polyline(routeCoords, {
+            color: "#B84A39",
+            weight: 4,
+            opacity: 0.95,
+            dashArray: "9, 8",
+            lineJoin: "round"
+          }).addTo(routeLayer);
+        }
+      }
 
       if (hotel) {
         const hotelIcon = L.divIcon({
           className: "custom-pin",
-          html: `<div class="landmark-pin-wrap"><div style="background:#B84A39;color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.38);">🏨</div><span class="landmark-label" style="background:#B84A39;">Nuestro Hotel</span></div>`,
-          iconSize: [96, 66],
-          iconAnchor: [48, 22]
+          html: `<div class="landmark-pin-wrap"><div style="background:#B84A39;color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.38);">🏨</div><span class="landmark-label" style="background:#B84A39;">${selectedDay ? "Inicio · Hotel" : "Nuestro Hotel"}</span></div>`,
+          iconSize: [110, 66],
+          iconAnchor: [55, 22]
         });
 
         const m = L.marker([hotel.lat, hotel.lng], { icon: hotelIcon, zIndexOffset: 700 })
@@ -553,51 +709,54 @@
               `<strong>${isVap ? "⛴️" : "🚇"} ${mt.name}</strong><br>Líneas: <strong>${mt.lines}</strong><br>${mt.note}<br><a href="${mapsUrl(mt.mapsQuery)}" target="_blank" rel="noopener" style="color:#1D5FA7;font-weight:700;">Ver estación en Google Maps →</a>`
             );
           markersByKey["metro-" + mt.id] = m;
-          bounds.push([mt.lat, mt.lng]);
+          if (!selectedDay) bounds.push([mt.lat, mt.lng]);
         });
       }
 
-      spots.forEach((s, idx) => {
+      activeRouteSpots.forEach((s, idx) => {
+        const stepNumber = idx + 1;
         let pinIcon;
         let zOffset = 300;
 
         if (s.landmarkArt && LANDMARK_SVGS[s.landmarkArt]) {
           zOffset = 500;
           const labelText = s.shortLabel || s.name.split("(")[0].trim();
+          const stepBadgeHtml = selectedDay ? `<span class="route-step-badge-pin">${stepNumber}</span>` : "";
           pinIcon = L.divIcon({
             className: "custom-pin",
             html: `
               <div class="landmark-pin-wrap">
                 <div class="landmark-medal ${s.fromExcel ? "is-excel" : ""}">
                   ${LANDMARK_SVGS[s.landmarkArt]}
+                  ${stepBadgeHtml}
                 </div>
-                <span class="landmark-label">${labelText}</span>
+                <span class="landmark-label">${selectedDay ? stepNumber + ". " : ""}${labelText}</span>
               </div>
             `,
-            iconSize: [110, 68],
-            iconAnchor: [55, 24]
+            iconSize: [120, 68],
+            iconAnchor: [60, 24]
           });
         } else {
-          const bg = s.fromExcel ? "#1E2A3A" : "#2E6B57";
+          const bg = selectedDay ? "#1E2A3A" : s.fromExcel ? "#1E2A3A" : "#2E6B57";
           pinIcon = L.divIcon({
             className: "custom-pin",
-            html: `<div style="background:${bg};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${idx + 1}</div>`,
-            iconSize: [30, 30],
-            iconAnchor: [15, 15]
+            html: `<div style="background:${bg};color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${stepNumber}</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
           });
         }
 
         const m = L.marker([s.lat, s.lng], { icon: pinIcon, zIndexOffset: zOffset })
           .addTo(markersLayer)
           .bindPopup(
-            `<strong>${idx + 1}. ${s.name}</strong><br>${s.dayLabel} · 🚶 ${s.walkFromHotel}${s.metro ? `<br>🚇 ${s.metro}` : ""}<br><a href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener" style="color:#1E2A3A;font-weight:700;">Cómo llegar en Google Maps →</a>`
+            `<strong>${selectedDay ? "Paso " + stepNumber + ": " : stepNumber + ". "}${s.name}</strong><br>${s.dayLabel} · 🚶 ${s.walkFromHotel}${s.metro ? `<br>🚇 ${s.metro}` : ""}<br><a href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener" style="color:#1E2A3A;font-weight:700;">Cómo llegar en Google Maps →</a>`
           );
         markersByKey["spot-" + s.id] = m;
         bounds.push([s.lat, s.lng]);
       });
 
       if (bounds.length > 1) {
-        leafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
+        leafletMap.fitBounds(bounds, { padding: [46, 46], maxZoom: 15 });
       } else if (city) {
         leafletMap.setView(city.center, city.zoom);
       }
@@ -606,16 +765,89 @@
     renderMapPlacesList(cityId);
   }
 
+  function moveSpotInDay(dayDate, spots, index, delta) {
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= spots.length) return;
+    const ids = spots.map((s) => s.id);
+    const tmp = ids[index];
+    ids[index] = ids[targetIdx];
+    ids[targetIdx] = tmp;
+    state.dayRouteOrder[dayDate] = ids;
+    saveState();
+    showToast("Orden del recorrido actualizado 👣");
+    updateMapForCity(mapCityId);
+  }
+
   function renderMapPlacesList(cityId) {
-    const { hotel, spots, metros } = getCityPlaces(cityId);
+    const { hotel, spots, metros, selectedDay } = getCityPlaces(cityId);
+    const summaryEl = document.getElementById("map-route-summary");
     const listEl = document.getElementById("map-places-list");
     const items = [];
+
+    // Resumen del recorrido propuesto para el día seleccionado
+    if (summaryEl) {
+      if (selectedDay) {
+        const activeSpots = spots.filter((s) => !state.omittedSpots[s.id]);
+        let totalKm = 0;
+        let prev = hotel ? { lat: hotel.lat, lng: hotel.lng } : null;
+        activeSpots.forEach((s) => {
+          if (prev) {
+            totalKm += haversineKm(prev.lat, prev.lng, s.lat, s.lng) * 1.25;
+          }
+          prev = { lat: s.lat, lng: s.lng };
+        });
+
+        const distText =
+          totalKm > 12
+            ? `~${totalKm.toFixed(1)} km (incluye tramo en tren/barco/taxi)`
+            : `~${totalKm.toFixed(1)} km totales (~${Math.max(10, Math.round(totalKm * 14))} min caminando repartidos en el día)`;
+
+        const gmapsRouteUrl = buildGoogleMapsRouteUrl(hotel, activeSpots);
+        const hasCustomOrder =
+          Boolean(state.dayRouteOrder[selectedDay.date]) ||
+          spots.some((s) => Boolean(state.omittedSpots[s.id]));
+
+        summaryEl.innerHTML = `
+          <div class="route-summary-card">
+            <div class="route-summary-top">
+              <div class="route-summary-title">👣 Recorrido ${selectedDay.dateLabel}: ${selectedDay.title}</div>
+            </div>
+            <div class="route-summary-meta">
+              ${activeSpots.length} parada${activeSpots.length === 1 ? "" : "s"} activa${activeSpots.length === 1 ? "" : "s"} desde el hotel · ${distText}
+            </div>
+            <div class="route-summary-actions">
+              <a class="btn-action btn-maps" href="${gmapsRouteUrl}" target="_blank" rel="noopener">
+                🗺️ Abrir ruta en Google Maps
+              </a>
+              ${
+                hasCustomOrder
+                  ? `<button type="button" id="btn-reset-route" class="btn-action">↺ Orden sugerido</button>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+
+        const resetBtn = document.getElementById("btn-reset-route");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            delete state.dayRouteOrder[selectedDay.date];
+            spots.forEach((s) => delete state.omittedSpots[s.id]);
+            saveState();
+            showToast("Recorrido sugerido restablecido");
+            updateMapForCity(mapCityId);
+          });
+        }
+      } else {
+        summaryEl.innerHTML = "";
+      }
+    }
 
     if (hotel) {
       items.push(`
         <div class="map-place-item is-hotel" data-focus-key="hotel-${hotel.id}">
           <div class="map-place-text">
-            <strong>🏨 ${hotel.name}</strong>
+            <strong>🏨 ${selectedDay ? "Inicio: " : ""}${hotel.name}</strong>
             <span>Nuestro alojamiento · ${hotel.neighborhood}</span>
           </div>
           <a class="btn-mini-link" href="${mapsUrl(hotel.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
@@ -623,7 +855,39 @@
       `);
     }
 
-    if (spots.length > 0) {
+    if (selectedDay && spots.length > 0) {
+      items.push(`<div class="map-section-subtitle">👣 Cronograma del día (puedes reordenar u omitir)</div>`);
+      let activeCounter = 0;
+      const totalActive = spots.filter((s) => !state.omittedSpots[s.id]).length;
+
+      spots.forEach((s, idx) => {
+        const isOmitted = Boolean(state.omittedSpots[s.id]);
+        if (!isOmitted) activeCounter++;
+        const stepLabel = isOmitted ? "—" : String(activeCounter);
+        const slot = isOmitted ? "Omitido hoy" : getSuggestedTimeSlot(activeCounter - 1, totalActive);
+
+        items.push(`
+          <div class="route-step-card ${isOmitted ? "is-omitted" : ""}" data-focus-key="spot-${s.id}">
+            <div class="route-step-main">
+              <span class="route-step-num">${stepLabel}</span>
+              <div class="route-step-body">
+                <span class="route-step-slot">${slot}</span>
+                <span class="route-step-name">${s.landmarkArt ? "✨ " : ""}${s.name} ${s.fromExcel ? "📋" : ""}</span>
+                <span class="route-step-sub">🚶 ${s.walkFromHotel}${s.metro ? ` · 🚇 ${s.metro}` : ""}</span>
+              </div>
+            </div>
+            <div class="route-step-controls">
+              <button type="button" class="btn-step-ctrl" data-move-up="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Subir en el recorrido">▲ Subir</button>
+              <button type="button" class="btn-step-ctrl" data-move-down="${idx}" ${idx === spots.length - 1 ? "disabled" : ""} aria-label="Bajar en el recorrido">▼ Bajar</button>
+              <button type="button" class="btn-step-ctrl ${isOmitted ? "is-omitted-btn" : "is-active-include"}" data-toggle-omit="${s.id}">
+                ${isOmitted ? "＋ Volver a incluir" : "✓ Incluido"}
+              </button>
+              <a class="btn-step-ctrl" href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener">📍 Maps</a>
+            </div>
+          </div>
+        `);
+      });
+    } else if (spots.length > 0) {
       items.push(`<div class="map-section-subtitle">✨ Atracciones y panoramas (${spots.length})</div>`);
       spots.forEach((s, idx) => {
         const starMark = s.landmarkArt ? "✨ " : "";
@@ -657,9 +921,10 @@
 
     listEl.innerHTML = items.join("");
 
+    // Conectar eventos de enfoque en mapa y controles de cronograma
     listEl.querySelectorAll("[data-focus-key]").forEach((row) => {
       row.addEventListener("click", (e) => {
-        if (e.target.tagName === "A") return;
+        if (e.target.closest("a") || e.target.closest("button")) return;
         const m = markersByKey[row.dataset.focusKey];
         if (m && leafletMap) {
           leafletMap.setView(m.getLatLng(), 15, { animate: true });
@@ -668,6 +933,33 @@
         }
       });
     });
+
+    if (selectedDay) {
+      listEl.querySelectorAll("[data-move-up]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveSpotInDay(selectedDay.date, spots, Number(btn.dataset.moveUp), -1);
+        });
+      });
+
+      listEl.querySelectorAll("[data-move-down]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          moveSpotInDay(selectedDay.date, spots, Number(btn.dataset.moveDown), 1);
+        });
+      });
+
+      listEl.querySelectorAll("[data-toggle-omit]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleOmit;
+          state.omittedSpots[id] = !state.omittedSpots[id];
+          saveState();
+          showToast(state.omittedSpots[id] ? "Parada omitida del recorrido" : "Parada incluida en el recorrido ✓");
+          updateMapForCity(mapCityId);
+        });
+      });
+    }
   }
 
   // ---------- Vista Entradas y Consejos ----------
@@ -901,7 +1193,9 @@
     setupCategoryFilters();
     renderDays();
     renderHotels();
+    mapDayDate = getDefaultDayForCity(mapCityId);
     renderMapCityChips();
+    renderMapDayChips();
     setupMetroToggle();
     renderTickets();
     renderTips();
