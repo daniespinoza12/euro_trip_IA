@@ -511,6 +511,44 @@ button {
   color: var(--sage);
 }
 
+.metro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-soft);
+  border: 1px solid #C8DDF2;
+  padding: 4px 10px;
+  border-radius: 8px;
+  margin-bottom: 9px;
+}
+
+.hotel-metro-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--blue-soft);
+  border: 1px solid #C8DDF2;
+  border-radius: var(--radius-md);
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.hotel-metro-box strong {
+  display: block;
+  color: var(--blue);
+}
+
+.hotel-metro-box span {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
 .spot-name {
   font-family: 'Fraunces', Georgia, serif;
   font-size: 1.06rem;
@@ -712,7 +750,67 @@ button {
 
 /* ---------- Vista Mapa ---------- */
 .map-city-row {
+  margin-bottom: 10px;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  color: #FFFFFF;
+}
+
+.dot-hotel { background: var(--terracotta); }
+.dot-landmark { background: #C28B2E; }
+.dot-metro { background: #1D5FA7; font-weight: 800; }
+
+.btn-metro-toggle {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #1D5FA7;
+  background: #FFFFFF;
+  color: #1D5FA7;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.btn-metro-toggle.active {
+  background: #1D5FA7;
+  color: #FFFFFF;
 }
 
 .map-wrapper {
@@ -725,14 +823,83 @@ button {
 
 .leaflet-map {
   width: 100%;
-  height: 390px;
+  height: 430px;
   background: #EAE4DA;
+}
+
+/* Pines ilustrados en el mapa */
+.landmark-pin-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.landmark-medal {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #FFFDF8;
+  border: 3px solid #C28B2E;
+  box-shadow: 0 4px 12px rgba(27, 36, 50, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.landmark-medal.is-excel {
+  border-color: #B84A39;
+  background: #FFF9F5;
+}
+
+.landmark-label {
+  margin-top: 3px;
+  background: rgba(30, 42, 58, 0.92);
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.metro-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1D5FA7;
+  color: #FFFFFF;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.metro-pin.is-vaporetto {
+  background: #0F766E;
+  font-size: 14px;
 }
 
 .map-places-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.map-section-subtitle {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-top: 8px;
 }
 
 .map-place-item {
@@ -744,11 +911,17 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  cursor: pointer;
 }
 
 .map-place-item.is-hotel {
   border: 2px solid var(--terracotta);
   background: var(--terracotta-soft);
+}
+
+.map-place-item.is-metro {
+  border-left: 4px solid #1D5FA7;
+  background: #F6FAFF;
 }
 
 .map-place-text strong {

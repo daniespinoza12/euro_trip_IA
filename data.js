@@ -42,7 +42,8 @@ const TRIP_DATA = {
         "Museo del Prado y Jardín Botánico (3 min a pie)",
         "Parque del Retiro (7 min a pie)"
       ],
-      tip: "Ideal dejar las maletas listas la noche del domingo para salir tranquilos a las 08:30 rumbo a Atocha."
+      tip: "Ideal dejar las maletas listas la noche del domingo para salir tranquilos a las 08:30 rumbo a Atocha.",
+      nearestMetro: { name: "Estación del Arte (L1)", walk: "4 min a pie", mapsQuery: "Metro Estacion del Arte Madrid" }
     },
     {
       id: "hispanos-7",
@@ -62,7 +63,8 @@ const TRIP_DATA = {
         "Metro Sagrada Família L2 y L5 (3 min a pie)",
         "Paseo de Gracia (15-20 min a pie o 2 paradas de metro)"
       ],
-      tip: "Al tener formato apartamento, pueden comprar fruta, café o pan en el barrio para desayunar a su propio ritmo."
+      tip: "Al tener formato apartamento, pueden comprar fruta, café o pan en el barrio para desayunar a su propio ritmo.",
+      nearestMetro: { name: "Sagrada Família (L2, L5)", walk: "3 min a pie", mapsQuery: "Metro Sagrada Familia Barcelona" }
     },
     {
       id: "tourville",
@@ -82,7 +84,8 @@ const TRIP_DATA = {
         "Rue Cler — cafés y queserías (4 min a pie)",
         "Campo de Marte y Torre Eiffel (10-12 min a pie)"
       ],
-      tip: "Desde Gare de Lyon (donde llega el tren), un taxi oficial (tarifa fija o taxímetro ~20-25€ para los 4 con maletas) es mucho más cómodo que hacer transbordos de metro."
+      tip: "Desde Gare de Lyon (donde llega el tren), un taxi oficial (tarifa fija o taxímetro ~20-25€ para los 4 con maletas) es mucho más cómodo que hacer transbordos de metro.",
+      nearestMetro: { name: "École Militaire (L8)", walk: "2 min a pie", mapsQuery: "Metro Ecole Militaire Paris" }
     },
     {
       id: "ca-brighella",
@@ -102,7 +105,8 @@ const TRIP_DATA = {
         "Plaza San Marcos y Basílica (4-5 min a pie)",
         "Puente de Rialto (10 min a pie)"
       ],
-      tip: "Desde el aeropuerto Marco Polo, tomen el barco Alilaguna (Línea Azul) hasta San Zaccaria (~1h 15m): llegan por agua directo a 5 minutos del alojamiento sin subir muchos puentes con maletas."
+      tip: "Desde el aeropuerto Marco Polo, tomen el barco Alilaguna (Línea Azul) hasta San Zaccaria (~1h 15m): llegan por agua directo a 5 minutos del alojamiento sin subir muchos puentes con maletas.",
+      nearestMetro: { name: "Vaporetto San Zaccaria (L1, L2, L4.1, Alilaguna)", walk: "5 min a pie", mapsQuery: "San Zaccaria Vaporetto Venezia" }
     },
     {
       id: "eve-pantheon",
@@ -122,7 +126,8 @@ const TRIP_DATA = {
         "Piazza Navona y Fontana di Trevi (6-7 min a pie)",
         "Cafés históricos Tazza d'Oro y Sant'Eustachio (2-3 min a pie)"
       ],
-      tip: "Al ser apartamentos independientes (sin recepción 24h), coordinen por WhatsApp la hora exacta de llegada del tren el 24 de diciembre."
+      tip: "Al ser apartamentos independientes (sin recepción 24h), coordinen por WhatsApp la hora exacta de llegada del tren el 24 de diciembre.",
+      nearestMetro: { name: "Barberini (Línea A) · Bus/Tranvía Largo Argentina (4 min)", walk: "12 min a pie / Bus a 4 min", mapsQuery: "Largo di Torre Argentina Roma" }
     },
     {
       id: "puerta-del-sol",
@@ -142,9 +147,55 @@ const TRIP_DATA = {
         "Plaza Mayor y Mercado de San Miguel (3-5 min a pie)",
         "Palacio Real y Gran Vía (8-10 min a pie)"
       ],
-      tip: "En diciembre hay mucho ambiente navideño en Sol: si algún día quieren descansar las piernas, suben al depto un par de horas y vuelven a bajar."
+      tip: "En diciembre hay mucho ambiente navideño en Sol: si algún día quieren descansar las piernas, suben al depto un par de horas y vuelven a bajar.",
+      nearestMetro: { name: "Sol (L1, L2, L3 y Cercanías)", walk: "1 min a pie", mapsQuery: "Estacion de Sol Madrid" }
     }
   ],
+
+  metrosByCity: {
+    "madrid-1": [
+      { id: "m-estacion-arte", name: "Metro Estación del Arte", lines: "L1", type: "metro", note: "A 4 min del Hotel Mora", lat: 40.4090, lng: -3.6924, mapsQuery: "Metro Estacion del Arte Madrid" },
+      { id: "m-atocha", name: "Estación Madrid Atocha", lines: "AVE · L1 · Cercanías", type: "metro", note: "A 8 min del Hotel Mora (tren a Barcelona)", lat: 40.4065, lng: -3.6908, mapsQuery: "Estacion de Atocha Madrid" },
+      { id: "m-banco", name: "Metro Banco de España", lines: "L2", type: "metro", note: "Cerca del Prado y Cibeles", lat: 40.4189, lng: -3.6948, mapsQuery: "Metro Banco de Espana Madrid" }
+    ],
+    "barcelona": [
+      { id: "m-sagrada", name: "Metro Sagrada Família", lines: "L2 · L5", type: "metro", note: "A 3 min de Hispanos 7 Suiza · L5 directa al Camp Nou", lat: 41.4039, lng: 2.1740, mapsQuery: "Metro Sagrada Familia Barcelona" },
+      { id: "m-verdaguer", name: "Metro Verdaguer", lines: "L4 · L5", type: "metro", note: "A 6 min del hotel · conecta con Barrio Gótico y Barceloneta", lat: 41.3993, lng: 2.1670, mapsQuery: "Metro Verdaguer Barcelona" },
+      { id: "m-passeig", name: "Metro Passeig de Gràcia", lines: "L2 · L3 · L4", type: "metro", note: "Junto a Casa Batlló y Paseo de Gracia", lat: 41.3914, lng: 2.1652, mapsQuery: "Metro Passeig de Gracia Barcelona" },
+      { id: "m-collblanc", name: "Metro Collblanc", lines: "L5 · L9S", type: "metro", note: "A 5 min del Estadio FC Barcelona", lat: 41.3756, lng: 2.1202, mapsQuery: "Metro Collblanc Barcelona" },
+      { id: "m-liceu", name: "Metro Liceu", lines: "L3", type: "metro", note: "Frente a La Boquería y Las Ramblas", lat: 41.3806, lng: 2.1736, mapsQuery: "Metro Liceu Barcelona" },
+      { id: "m-alfons", name: "Metro Alfons X / Lesseps", lines: "L4 / L3", type: "metro", note: "Acceso a Park Güell (conviene subir en taxi desde el hotel)", lat: 41.4114, lng: 2.1656, mapsQuery: "Metro Alfons X Barcelona" }
+    ],
+    "paris": [
+      { id: "m-ecole", name: "Metro École Militaire", lines: "L8", type: "metro", note: "A 2 min de Hôtel Le Tourville", lat: 48.8551, lng: 2.3065, mapsQuery: "Metro Ecole Militaire Paris" },
+      { id: "m-invalides", name: "Metro / RER Invalides", lines: "L8 · L13 · RER C", type: "metro", note: "A 8 min del hotel · RER C directo a Versalles", lat: 48.8608, lng: 2.3137, mapsQuery: "Gare des Invalides Paris" },
+      { id: "m-birhakeim", name: "Metro Bir-Hakeim", lines: "L6", type: "metro", note: "Junto a la Torre Eiffel (vista panorámica en tren elevado)", lat: 48.8539, lng: 2.2892, mapsQuery: "Metro Bir-Hakeim Paris" },
+      { id: "m-cite", name: "Metro Cité / Saint-Michel", lines: "L4 · RER B/C", type: "metro", note: "A 3 min de Notre Dame y Sainte-Chapelle", lat: 48.8552, lng: 2.3474, mapsQuery: "Metro Cite Paris" },
+      { id: "m-anvers", name: "Metro Anvers (Funicular)", lines: "L2", type: "metro", note: "Acceso al funicular de Sacré-Cœur / Montmartre", lat: 48.8829, lng: 2.3447, mapsQuery: "Metro Anvers Paris" },
+      { id: "m-palaisroyal", name: "Metro Palais Royal – Musée du Louvre", lines: "L1 · L7", type: "metro", note: "Entrada directa bajo el Museo del Louvre", lat: 48.8626, lng: 2.3364, mapsQuery: "Metro Palais Royal Musee du Louvre Paris" }
+    ],
+    "venecia": [
+      { id: "v-sanzaccaria", name: "Vaporetto San Zaccaria", lines: "L1 · L2 · L4.1 · Alilaguna", type: "vaporetto", note: "A 5 min de Residenza Ca' Brighella (llegada desde aeropuerto)", lat: 45.4335, lng: 12.3426, mapsQuery: "San Zaccaria Vaporetto Venezia" },
+      { id: "v-rialto", name: "Vaporetto Rialto", lines: "L1 · L2", type: "vaporetto", note: "Junto al Puente de Rialto sobre el Gran Canal", lat: 45.4375, lng: 12.3351, mapsQuery: "Rialto Vaporetto Venezia" },
+      { id: "v-fnte", name: "Vaporetto Fondamente Nove", lines: "L4.1 · L12", type: "vaporetto", note: "Salida directa de barcos hacia Murano y Burano", lat: 45.4437, lng: 12.3407, mapsQuery: "Fondamente Nove Vaporetto Venezia" },
+      { id: "v-ferrovia", name: "Estación Venezia Santa Lucia", lines: "Trenes · Vaporetto L1/L2", type: "vaporetto", note: "Desde aquí sale el tren a Roma el 24 dic (10:26)", lat: 45.4411, lng: 12.3210, mapsQuery: "Venezia Santa Lucia" }
+    ],
+    "roma": [
+      { id: "m-argentina", name: "Tranvía / Bus Largo Argentina", lines: "Tranvía 8 · Buses centro", type: "metro", note: "A 4 min de Eve Luxury Apartments · directo a Trastevere", lat: 41.8955, lng: 12.4767, mapsQuery: "Largo di Torre Argentina Roma" },
+      { id: "m-barberini", name: "Metro Barberini", lines: "Línea A", type: "metro", note: "A 12 min del depto · cerca de Fontana di Trevi", lat: 41.9039, lng: 12.4888, mapsQuery: "Metro Barberini Roma" },
+      { id: "m-spagna", name: "Metro Spagna", lines: "Línea A", type: "metro", note: "Junto a Plaza de España y Via Condotti", lat: 41.9061, lng: 12.4832, mapsQuery: "Metro Spagna Roma" },
+      { id: "m-colosseo", name: "Metro Colosseo", lines: "Línea B", type: "metro", note: "Justo frente al Coliseo Romano", lat: 41.8914, lng: 12.4914, mapsQuery: "Metro Colosseo Roma" },
+      { id: "m-ottaviano", name: "Metro Ottaviano (San Pietro)", lines: "Línea A", type: "metro", note: "A 7 min a pie de la Plaza de San Pedro (Vaticano)", lat: 41.9092, lng: 12.4581, mapsQuery: "Metro Ottaviano Roma" }
+    ],
+    "madrid-2": [
+      { id: "m-sol", name: "Metro y Cercanías Sol", lines: "L1 · L2 · L3 · C3/C4", type: "metro", note: "A 1 min del departamento en Calle Mayor", lat: 40.4169, lng: -3.7035, mapsQuery: "Metro Sol Madrid" },
+      { id: "m-opera", name: "Metro Ópera", lines: "L2 · L5 · Ramal", type: "metro", note: "A 5 min del depto · junto al Palacio Real", lat: 40.4179, lng: -3.7093, mapsQuery: "Metro Opera Madrid" },
+      { id: "m-callao", name: "Metro Callao", lines: "L3 · L5", type: "metro", note: "En plena Gran Vía (compras y teatros)", lat: 40.4202, lng: -3.7058, mapsQuery: "Metro Callao Madrid" },
+      { id: "m-plazaespana", name: "Metro Plaza de España", lines: "L3 · L10", type: "metro", note: "A 7 min a pie del Templo de Debod", lat: 40.4234, lng: -3.7113, mapsQuery: "Metro Plaza de Espana Madrid" },
+      { id: "m-retiro", name: "Metro Retiro / Banco de España", lines: "L2", type: "metro", note: "Junto a Puerta de Alcalá, Parque del Retiro y Prado", lat: 40.4206, lng: -3.6865, mapsQuery: "Metro Retiro Madrid" },
+      { id: "m-bernabeu", name: "Metro Santiago Bernabéu", lines: "L10", type: "metro", note: "Frente al Estadio Santiago Bernabéu", lat: 40.4519, lng: -3.6907, mapsQuery: "Metro Santiago Bernabeu Madrid" }
+    ]
+  },
 
   tickets: [
     {
@@ -291,6 +342,9 @@ const TRIP_DATA = {
         {
           id: "mad1-prado-walk",
           name: "Paseo del Prado y Parque del Retiro",
+          shortLabel: "Retiro",
+          landmarkArt: "retiro",
+          metro: "Metro Estación del Arte (L1) / Retiro (L2)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: false,
@@ -398,6 +452,9 @@ const TRIP_DATA = {
         {
           id: "bcn-sagrada",
           name: "Basílica de la Sagrada Familia (Interior)",
+          shortLabel: "Sagrada Familia",
+          landmarkArt: "sagrada",
+          metro: "Metro Sagrada Família (L2, L5)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: true,
@@ -410,6 +467,9 @@ const TRIP_DATA = {
         {
           id: "bcn-parkguell",
           name: "Park Güell",
+          shortLabel: "Park Güell",
+          landmarkArt: "parkguell",
+          metro: "Metro Alfons X (L4) / Lesseps (L3) + taxi",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: true,
@@ -422,6 +482,9 @@ const TRIP_DATA = {
         {
           id: "bcn-paseo-gracia",
           name: "Paseo de Gracia (Casa Batlló y La Pedrera)",
+          shortLabel: "Casa Batlló",
+          landmarkArt: "batllo",
+          metro: "Metro Passeig de Gràcia (L2, L3, L4)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: true,
@@ -464,6 +527,9 @@ const TRIP_DATA = {
         {
           id: "bcn-campnou",
           name: "Estadio FC Barcelona (Spotify Camp Nou / Barça Immersive)",
+          shortLabel: "Camp Nou",
+          landmarkArt: "estadio",
+          metro: "Metro Collblanc (L5 directa desde hotel)",
           category: "deporte",
           categoryLabel: "Deporte y Moderno",
           fromExcel: true,
@@ -476,6 +542,7 @@ const TRIP_DATA = {
         {
           id: "bcn-boqueria",
           name: "Mercado de La Boquería y Las Ramblas",
+          metro: "Metro Liceu (L3)",
           category: "gastro",
           categoryLabel: "Gastronomía y Cafés",
           fromExcel: false,
@@ -541,6 +608,9 @@ const TRIP_DATA = {
         {
           id: "par-eiffel",
           name: "Torre Eiffel (brillando de noche)",
+          shortLabel: "Torre Eiffel",
+          landmarkArt: "eiffel",
+          metro: "Metro École Militaire (L8) / Bir-Hakeim (L6)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: true,
@@ -553,6 +623,9 @@ const TRIP_DATA = {
         {
           id: "par-campos",
           name: "Campos Elíseos y Arco del Triunfo (luces navideñas)",
+          shortLabel: "Arco del Triunfo",
+          landmarkArt: "arco",
+          metro: "Metro Charles de Gaulle–Étoile (L1, L2, L6)",
           category: "navidad",
           categoryLabel: "Ambiente Navideño",
           fromExcel: true,
@@ -596,6 +669,9 @@ const TRIP_DATA = {
         {
           id: "par-notredame",
           name: "Catedral de Notre Dame (recién restaurada)",
+          shortLabel: "Notre Dame",
+          landmarkArt: "notredame",
+          metro: "Metro Cité (L4) / Saint-Michel (RER C)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: true,
@@ -620,6 +696,9 @@ const TRIP_DATA = {
         {
           id: "par-sacrecoeur",
           name: "Basílica de Sacré-Cœur y Montmartre",
+          shortLabel: "Sacré-Cœur",
+          landmarkArt: "sacrecoeur",
+          metro: "Metro Anvers (L2) + Funicular de Montmartre",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: true,
@@ -671,6 +750,9 @@ const TRIP_DATA = {
         {
           id: "par-versalles",
           name: "Palacio de Versalles y Galería de los Espejos",
+          shortLabel: "Versalles",
+          landmarkArt: "versalles",
+          metro: "RER C directo desde Invalides (35 min)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: true,
@@ -726,6 +808,9 @@ const TRIP_DATA = {
         {
           id: "par-louvre",
           name: "Museo del Louvre",
+          shortLabel: "Louvre",
+          landmarkArt: "louvre",
+          metro: "Metro Palais Royal – Musée du Louvre (L1, L7)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: true,
@@ -844,6 +929,9 @@ const TRIP_DATA = {
         {
           id: "ven-basilica",
           name: "Basílica de San Marcos y Palacio Ducal",
+          shortLabel: "San Marcos",
+          landmarkArt: "sanmarcos",
+          metro: "Vaporetto San Zaccaria / San Marco (L1, L2)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: false,
@@ -868,6 +956,9 @@ const TRIP_DATA = {
         {
           id: "ven-rialto",
           name: "Puente de Rialto y Mercado de Rialto",
+          shortLabel: "Puente Rialto",
+          landmarkArt: "rialto",
+          metro: "Vaporetto Rialto (L1, L2)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: false,
@@ -934,6 +1025,9 @@ const TRIP_DATA = {
         {
           id: "ven-burano",
           name: "Isla de Burano (casas de colores)",
+          shortLabel: "Burano",
+          landmarkArt: "burano",
+          metro: "Vaporetto Línea 12 desde Fondamente Nove",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: false,
@@ -997,6 +1091,9 @@ const TRIP_DATA = {
         {
           id: "rom-panteon",
           name: "Panteón de Roma (a 100 metros del depto)",
+          shortLabel: "Panteón",
+          landmarkArt: "panteon",
+          metro: "Tranvía/Bus Largo Argentina (4 min) · Metro Barberini",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: false,
@@ -1021,6 +1118,9 @@ const TRIP_DATA = {
         {
           id: "rom-trevi",
           name: "Fontana di Trevi iluminada",
+          shortLabel: "Fontana Trevi",
+          landmarkArt: "trevi",
+          metro: "Metro Barberini (Línea A, 6 min a pie)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: false,
@@ -1063,6 +1163,9 @@ const TRIP_DATA = {
         {
           id: "rom-sanpedro",
           name: "Plaza de San Pedro (Bendición Urbi et Orbi a las 12:00)",
+          shortLabel: "Vaticano",
+          landmarkArt: "vaticano",
+          metro: "Metro Ottaviano (Línea A, 7 min a pie)",
           category: "navidad",
           categoryLabel: "Ambiente Navideño",
           fromExcel: false,
@@ -1129,6 +1232,9 @@ const TRIP_DATA = {
         {
           id: "rom-coliseo",
           name: "Coliseo Romano, Foro Romano y Monte Palatino",
+          shortLabel: "Coliseo",
+          landmarkArt: "coliseo",
+          metro: "Metro Colosseo (Línea B, justo enfrente)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: false,
@@ -1204,6 +1310,9 @@ const TRIP_DATA = {
         {
           id: "mad2-plazamayor",
           name: "Puerta del Sol y Mercado de Navidad de Plaza Mayor",
+          shortLabel: "Plaza Mayor",
+          landmarkArt: "sol",
+          metro: "Metro Sol (L1, L2, L3)",
           category: "navidad",
           categoryLabel: "Ambiente Navideño",
           fromExcel: false,
@@ -1258,6 +1367,9 @@ const TRIP_DATA = {
         {
           id: "mad2-palacio",
           name: "Palacio Real y Catedral de la Almudena",
+          shortLabel: "Palacio Real",
+          landmarkArt: "palacio",
+          metro: "Metro Ópera (L2, L5)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: false,
@@ -1270,6 +1382,9 @@ const TRIP_DATA = {
         {
           id: "mad2-debod",
           name: "Templo de Debod y Mirador del Parque del Oeste",
+          shortLabel: "Templo Debod",
+          landmarkArt: "debod",
+          metro: "Metro Plaza de España (L3, L10)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: false,
@@ -1294,6 +1409,9 @@ const TRIP_DATA = {
         {
           id: "mad2-bernabeu",
           name: "Opcional deporte: Tour Estadio Santiago Bernabéu",
+          shortLabel: "Bernabéu",
+          landmarkArt: "estadio",
+          metro: "Metro Santiago Bernabéu (L10)",
           category: "deporte",
           categoryLabel: "Deporte y Moderno",
           fromExcel: false,
@@ -1324,6 +1442,9 @@ const TRIP_DATA = {
         {
           id: "mad2-prado",
           name: "Museo del Prado (Velázquez, Goya, El Bosco)",
+          shortLabel: "Museo Prado",
+          landmarkArt: "prado",
+          metro: "Metro Banco de España (L2) / Estación del Arte (L1)",
           category: "cultura",
           categoryLabel: "Cultura e Historia",
           fromExcel: false,
@@ -1336,6 +1457,9 @@ const TRIP_DATA = {
         {
           id: "mad2-retiro",
           name: "Palacio de Cristal y Parque del Retiro",
+          shortLabel: "Retiro",
+          landmarkArt: "retiro",
+          metro: "Metro Retiro (L2) / Ibiza (L9)",
           category: "paseo",
           categoryLabel: "Miradores y Paseos",
           fromExcel: false,

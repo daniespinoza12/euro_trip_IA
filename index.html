@@ -82,9 +82,19 @@
     <section id="view-mapa" class="view" aria-label="Mapa interactivo por ciudad">
       <div class="section-intro">
         <h2>Mapa por Ciudad</h2>
-        <p>Toca una ciudad para ver dónde queda nuestro hotel (🏨) y qué tan cerca están los panoramas.</p>
+        <p>Toca una ciudad para ver nuestro hotel (🏨), las atracciones ilustradas y las estaciones de metro o vaporetto más cercanas.</p>
       </div>
       <div class="chip-row map-city-row" id="map-city-row"></div>
+      <div class="map-toolbar">
+        <div class="map-legend">
+          <span class="legend-item"><span class="legend-dot dot-hotel">🏨</span> Hotel</span>
+          <span class="legend-item"><span class="legend-dot dot-landmark">✨</span> Imperdible</span>
+          <span class="legend-item"><span class="legend-dot dot-metro">M</span> Metro</span>
+        </div>
+        <button type="button" id="btn-toggle-metros" class="btn-metro-toggle active" aria-pressed="true">
+          🚇 Metros: Sí
+        </button>
+      </div>
       <div class="map-wrapper">
         <div id="leaflet-map" class="leaflet-map"></div>
       </div>

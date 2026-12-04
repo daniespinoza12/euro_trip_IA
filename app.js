@@ -9,9 +9,36 @@
   let selectedCity = "all";
   let selectedCategory = "all";
   let mapCityId = "barcelona";
+  let showMetros = true;
   let leafletMap = null;
   let markersLayer = null;
   let markersByKey = {};
+
+  // Pequeñas ilustraciones SVG para destacar las atracciones más importantes en el mapa
+  const LANDMARK_SVGS = {
+    sagrada: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M12 34V16l2-9 2 9v18M24 34V16l2-9 2 9v18M17 34V12l3-8 3 8v22" fill="#D99B52" stroke="#5A3718" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 34h20M19 4v3M20 5h-2" stroke="#5A3718" stroke-width="1.6" stroke-linecap="round"/><rect x="18" y="25" width="4" height="9" rx="2" fill="#5A3718"/></svg>`,
+    parkguell: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M6 27c4-7 10-7 14-2s10 5 14-3" fill="none" stroke="#2E9E8F" stroke-width="4" stroke-linecap="round"/><circle cx="11" cy="23" r="2.2" fill="#E8A838"/><circle cx="19" cy="25" r="2.2" fill="#D95D39"/><circle cx="27" cy="26" r="2.2" fill="#3B82C4"/><path d="M8 32h24" stroke="#5A3718" stroke-width="2" stroke-linecap="round"/><path d="M14 14l6-6 6 6" fill="#E8A838" stroke="#5A3718" stroke-width="1.5"/></svg>`,
+    batllo: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M9 15c4-5 18-5 22 0v18H9V15z" fill="#7FB8D6" stroke="#234E7D" stroke-width="1.5"/><path d="M9 15c5-4 17-4 22 0" fill="#D95D39"/><circle cx="15" cy="21" r="2.3" fill="#FFFDF8" stroke="#234E7D" stroke-width="1.2"/><circle cx="25" cy="21" r="2.3" fill="#FFFDF8" stroke="#234E7D" stroke-width="1.2"/><path d="M14 33v-6a6 6 0 0112 0v6" fill="#F4D8A8" stroke="#234E7D" stroke-width="1.4"/></svg>`,
+    estadio: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><ellipse cx="20" cy="23" rx="14" ry="9" fill="#2E7D52" stroke="#1E2A3A" stroke-width="1.6"/><ellipse cx="20" cy="22" rx="9" ry="5" fill="#46A86E" stroke="#FFF" stroke-width="1.2"/><circle cx="20" cy="11" r="4.5" fill="#FFF" stroke="#1E2A3A" stroke-width="1.4"/><path d="M18 10l2-1.5L22 10l-.8 2.5h-2.4z" fill="#1E2A3A"/></svg>`,
+    eiffel: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M20 4l2.5 14L29 34h-5l-4-6-4 6h-5l6.5-16L20 4z" fill="#B87E3B" stroke="#4D3316" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 21h10M13 27h14" stroke="#4D3316" stroke-width="1.6" stroke-linecap="round"/><path d="M16 34a4 4 0 018 0" fill="#FFFDF8"/></svg>`,
+    arco: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="8" y="10" width="24" height="23" rx="1.5" fill="#E8D8BE" stroke="#5A4632" stroke-width="1.6"/><path d="M7 10h26M8 15h24" stroke="#5A4632" stroke-width="1.5"/><path d="M15 33V22a5 5 0 0110 0v11" fill="#FFFDF8" stroke="#5A4632" stroke-width="1.5"/></svg>`,
+    notredame: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="9" y="8" width="7" height="25" fill="#D8CEBE" stroke="#4A453F" stroke-width="1.5"/><rect x="24" y="8" width="7" height="25" fill="#D8CEBE" stroke="#4A453F" stroke-width="1.5"/><rect x="16" y="16" width="8" height="17" fill="#E6DFD2" stroke="#4A453F" stroke-width="1.5"/><circle cx="20" cy="21" r="2.8" fill="#B84A39" stroke="#4A453F" stroke-width="1.2"/><path d="M18 33v-5a2 2 0 014 0v5" fill="#4A453F"/></svg>`,
+    sacrecoeur: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M15 21c0-6 10-6 10 0v12H15V21z" fill="#FFFFFF" stroke="#3E5066" stroke-width="1.5"/><path d="M10 24c0-4 6-4 6 0v9h-6v-9zM24 24c0-4 6-4 6 0v9h-6v-9z" fill="#F2F6FA" stroke="#3E5066" stroke-width="1.4"/><path d="M20 9v6M18 11h4" stroke="#C28B2E" stroke-width="1.6" stroke-linecap="round"/><path d="M8 33h24" stroke="#3E5066" stroke-width="1.6"/></svg>`,
+    versalles: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M8 22l4-8 4 5 4-7 4 7 4-5 4 8v9H8v-9z" fill="#E8B948" stroke="#6E4E12" stroke-width="1.5" stroke-linejoin="round"/><rect x="8" y="29" width="24" height="4" rx="1" fill="#C28B2E" stroke="#6E4E12" stroke-width="1.4"/></svg>`,
+    louvre: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><polygon points="20,9 34,32 6,32" fill="#89C2E8" stroke="#1E466E" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 9v23M13 21h14M10 26h20M16 15l8 17M24 15l-8 17" stroke="#FFFFFF" stroke-width="1.1" opacity="0.85"/></svg>`,
+    sanmarcos: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M14 21c0-5 12-5 12 0v12H14V21z" fill="#E8B948" stroke="#5C4012" stroke-width="1.5"/><path d="M8 24c0-4 6-4 6 0v9H8v-9zM26 24c0-4 6-4 6 0v9h-6v-9z" fill="#F2D794" stroke="#5C4012" stroke-width="1.4"/><path d="M20 11v5M18 13h4" stroke="#5C4012" stroke-width="1.5"/><path d="M17 33v-5a3 3 0 016 0v5" fill="#5C4012"/></svg>`,
+    rialto: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M5 27c5-10 25-10 30 0v4H5v-4z" fill="#E6DFD2" stroke="#4A453F" stroke-width="1.5"/><path d="M11 31c2-6 16-6 18 0" fill="#4BA3C7" stroke="#1F5B78" stroke-width="1.4"/><path d="M16 19l4-5 4 5" fill="#D99B52" stroke="#4A453F" stroke-width="1.4"/><path d="M5 33c4 2 8-2 12 0s8-2 12 0 6-1 6-1" fill="none" stroke="#2D7DA1" stroke-width="2" stroke-linecap="round"/></svg>`,
+    burano: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="6" y="16" width="9" height="15" fill="#E05A47" stroke="#333" stroke-width="1.3"/><rect x="15" y="13" width="10" height="18" fill="#F2C14E" stroke="#333" stroke-width="1.3"/><rect x="25" y="17" width="9" height="14" fill="#3B82C4" stroke="#333" stroke-width="1.3"/><path d="M5 33h30" stroke="#2D7DA1" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    panteon: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M11 16c1-6 17-6 18 0" fill="#D99B52" stroke="#5A3718" stroke-width="1.5"/><polygon points="7,19 20,11 33,19" fill="#E8D8BE" stroke="#5A3718" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 19v13M16 19v13M24 19v13M29 19v13M7 32h26" stroke="#5A3718" stroke-width="2" stroke-linecap="round"/></svg>`,
+    trevi: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="8" y="10" width="24" height="14" fill="#EDE6DA" stroke="#4A453F" stroke-width="1.4"/><path d="M16 24v-7a4 4 0 018 0v7" fill="#C9C0B1" stroke="#4A453F" stroke-width="1.3"/><path d="M6 25h28v6a4 4 0 01-4 4H10a4 4 0 01-4-4v-6z" fill="#52B2D8" stroke="#1F5B78" stroke-width="1.5"/><path d="M12 29h16" stroke="#FFF" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    vaticano: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M11 22c0-8 18-8 18 0v11H11V22z" fill="#EDE6DA" stroke="#5C4012" stroke-width="1.5"/><path d="M20 7v6M18 9h4" stroke="#C28B2E" stroke-width="1.7" stroke-linecap="round"/><path d="M11 24h18M15 24v9M20 24v9M25 24v9" stroke="#5C4012" stroke-width="1.4"/></svg>`,
+    coliseo: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M7 15h17l4 4h5v14H7V15z" fill="#D9A76A" stroke="#5A3718" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 23h26" stroke="#5A3718" stroke-width="1.4"/><path d="M11 33v-5a2 2 0 014 0v5M18 33v-5a2 2 0 014 0v5M25 33v-5a2 2 0 014 0v5" fill="#5A3718"/><circle cx="13" cy="19" r="1.4" fill="#5A3718"/><circle cx="20" cy="19" r="1.4" fill="#5A3718"/></svg>`,
+    sol: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><polygon points="20,6 28,22 25,22 31,32 9,32 15,22 12,22" fill="#2E7D52" stroke="#1B4D32" stroke-width="1.5" stroke-linejoin="round"/><circle cx="20" cy="7" r="2.5" fill="#F2C14E"/><circle cx="17" cy="18" r="1.5" fill="#E05A47"/><circle cx="23" cy="25" r="1.5" fill="#F2C14E"/><circle cx="16" cy="27" r="1.5" fill="#FFF"/></svg>`,
+    palacio: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="7" y="15" width="26" height="17" fill="#F2ECE1" stroke="#4A453F" stroke-width="1.5"/><path d="M16 15l4-6 4 6" fill="#C28B2E" stroke="#5C4012" stroke-width="1.4"/><path d="M11 20h3v4h-3zM18.5 20h3v4h-3zM26 20h3v4h-3zM17 32v-5a3 3 0 016 0v5" fill="#4A453F"/></svg>`,
+    debod: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle cx="29" cy="12" r="5" fill="#F2A541"/><path d="M10 16h12v15H10z" fill="#E0C394" stroke="#6E4E12" stroke-width="1.5"/><path d="M14 31v-9h4v9" fill="#6E4E12"/><path d="M6 33h28" stroke="#2D7DA1" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    prado: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><rect x="8" y="9" width="24" height="22" rx="2" fill="#C28B2E" stroke="#5C4012" stroke-width="1.6"/><rect x="12" y="13" width="16" height="14" fill="#FFFDF8"/><circle cx="17" cy="18" r="2.2" fill="#E05A47"/><path d="M12 27l5-5 4 3 3-4 4 6z" fill="#2E6B57"/></svg>`,
+    retiro: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M10 27c0-9 20-9 20 0v5H10v-5z" fill="#CBE7F5" stroke="#234E7D" stroke-width="1.5"/><path d="M20 18v14M14 21v11M26 21v11" stroke="#234E7D" stroke-width="1.2"/><circle cx="9" cy="21" r="4" fill="#2E7D52"/><circle cx="31" cy="21" r="4" fill="#2E7D52"/></svg>`
+  };
 
   function loadState() {
     try {
@@ -263,6 +290,7 @@
                       <span class="walk-badge">🚶 ${spot.walkFromHotel}</span>
                     </div>
                     <h4 class="spot-name">${spot.name}</h4>
+                    ${spot.metro ? `<div class="metro-badge">🚇 ${spot.metro}</div>` : ""}
                     <p class="spot-desc">${spot.description}</p>
                     <div class="spot-actions">
                       <a class="btn-action btn-maps" href="${mapsUrl(spot.mapsQuery)}" target="_blank" rel="noopener">
@@ -365,6 +393,19 @@
           <div class="hotel-dates">📅 ${h.dates}</div>
           <p class="hotel-address">📍 ${h.address}</p>
           <p class="hotel-why">${h.whyGreat}</p>
+          ${
+            h.nearestMetro
+              ? `
+            <div class="hotel-metro-box">
+              <div>
+                <strong>🚇 Transporte más cercano</strong>
+                <span>${h.nearestMetro.name} · ${h.nearestMetro.walk}</span>
+              </div>
+              <a class="btn-mini-link" href="${mapsUrl(h.nearestMetro.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
+            </div>
+          `
+              : ""
+          }
           <div class="hotel-nearby">
             <strong>Qué queda cerca caminando:</strong>
             <ul>
@@ -437,6 +478,7 @@
 
   function getCityPlaces(cityId) {
     const hotel = TRIP_DATA.hotels.find((h) => h.cityId === cityId);
+    const metros = (TRIP_DATA.metrosByCity && TRIP_DATA.metrosByCity[cityId]) || [];
     const spots = [];
     const seen = new Set();
 
@@ -451,12 +493,24 @@
         });
       });
 
-    return { hotel, spots };
+    return { hotel, spots, metros };
+  }
+
+  function setupMetroToggle() {
+    const btn = document.getElementById("btn-toggle-metros");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      showMetros = !showMetros;
+      btn.classList.toggle("active", showMetros);
+      btn.setAttribute("aria-pressed", String(showMetros));
+      btn.textContent = showMetros ? "🚇 Metros: Sí" : "🚇 Metros: No";
+      updateMapForCity(mapCityId);
+    });
   }
 
   function updateMapForCity(cityId) {
     const city = TRIP_DATA.cities.find((c) => c.id === cityId);
-    const { hotel, spots } = getCityPlaces(cityId);
+    const { hotel, spots, metros } = getCityPlaces(cityId);
     markersByKey = {};
 
     if (leafletMap && markersLayer) {
@@ -466,40 +520,81 @@
       if (hotel) {
         const hotelIcon = L.divIcon({
           className: "custom-pin",
-          html: `<div style="background:#B84A39;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);">🏨</div>`,
-          iconSize: [36, 36],
-          iconAnchor: [18, 18]
+          html: `<div class="landmark-pin-wrap"><div style="background:#B84A39;color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.38);">🏨</div><span class="landmark-label" style="background:#B84A39;">Nuestro Hotel</span></div>`,
+          iconSize: [96, 66],
+          iconAnchor: [48, 22]
         });
 
-        const m = L.marker([hotel.lat, hotel.lng], { icon: hotelIcon })
+        const m = L.marker([hotel.lat, hotel.lng], { icon: hotelIcon, zIndexOffset: 700 })
           .addTo(markersLayer)
           .bindPopup(
-            `<strong>🏨 ${hotel.name}</strong><br>${hotel.address}<br><a href="${mapsUrl(hotel.mapsQuery)}" target="_blank" rel="noopener" style="color:#B84A39;font-weight:700;">Abrir en Google Maps →</a>`
+            `<strong>🏨 ${hotel.name}</strong><br>${hotel.address}${hotel.nearestMetro ? `<br>🚇 ${hotel.nearestMetro.name}` : ""}<br><a href="${mapsUrl(hotel.mapsQuery)}" target="_blank" rel="noopener" style="color:#B84A39;font-weight:700;">Abrir en Google Maps →</a>`
           );
         markersByKey["hotel-" + hotel.id] = m;
         bounds.push([hotel.lat, hotel.lng]);
       }
 
-      spots.forEach((s, idx) => {
-        const bg = s.fromExcel ? "#1E2A3A" : "#2E6B57";
-        const pinIcon = L.divIcon({
-          className: "custom-pin",
-          html: `<div style="background:${bg};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${idx + 1}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15]
-        });
+      if (showMetros) {
+        metros.forEach((mt) => {
+          const isVap = mt.type === "vaporetto";
+          const metroIcon = L.divIcon({
+            className: "custom-pin",
+            html: `<div class="metro-pin ${isVap ? "is-vaporetto" : ""}">${isVap ? "⛴" : "M"}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
 
-        const m = L.marker([s.lat, s.lng], { icon: pinIcon })
+          const m = L.marker([mt.lat, mt.lng], { icon: metroIcon, zIndexOffset: 200 })
+            .addTo(markersLayer)
+            .bindPopup(
+              `<strong>${isVap ? "⛴️" : "🚇"} ${mt.name}</strong><br>Líneas: <strong>${mt.lines}</strong><br>${mt.note}<br><a href="${mapsUrl(mt.mapsQuery)}" target="_blank" rel="noopener" style="color:#1D5FA7;font-weight:700;">Ver estación en Google Maps →</a>`
+            );
+          markersByKey["metro-" + mt.id] = m;
+          bounds.push([mt.lat, mt.lng]);
+        });
+      }
+
+      spots.forEach((s, idx) => {
+        let pinIcon;
+        let zOffset = 300;
+
+        if (s.landmarkArt && LANDMARK_SVGS[s.landmarkArt]) {
+          zOffset = 500;
+          const labelText = s.shortLabel || s.name.split("(")[0].trim();
+          pinIcon = L.divIcon({
+            className: "custom-pin",
+            html: `
+              <div class="landmark-pin-wrap">
+                <div class="landmark-medal ${s.fromExcel ? "is-excel" : ""}">
+                  ${LANDMARK_SVGS[s.landmarkArt]}
+                </div>
+                <span class="landmark-label">${labelText}</span>
+              </div>
+            `,
+            iconSize: [110, 68],
+            iconAnchor: [55, 24]
+          });
+        } else {
+          const bg = s.fromExcel ? "#1E2A3A" : "#2E6B57";
+          pinIcon = L.divIcon({
+            className: "custom-pin",
+            html: `<div style="background:${bg};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${idx + 1}</div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+        }
+
+        const m = L.marker([s.lat, s.lng], { icon: pinIcon, zIndexOffset: zOffset })
           .addTo(markersLayer)
           .bindPopup(
-            `<strong>${idx + 1}. ${s.name}</strong><br>${s.dayLabel} · ${s.walkFromHotel}<br><a href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener" style="color:#1E2A3A;font-weight:700;">Cómo llegar en Google Maps →</a>`
+            `<strong>${idx + 1}. ${s.name}</strong><br>${s.dayLabel} · 🚶 ${s.walkFromHotel}${s.metro ? `<br>🚇 ${s.metro}` : ""}<br><a href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener" style="color:#1E2A3A;font-weight:700;">Cómo llegar en Google Maps →</a>`
           );
         markersByKey["spot-" + s.id] = m;
         bounds.push([s.lat, s.lng]);
       });
 
       if (bounds.length > 1) {
-        leafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+        leafletMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
       } else if (city) {
         leafletMap.setView(city.center, city.zoom);
       }
@@ -509,7 +604,7 @@
   }
 
   function renderMapPlacesList(cityId) {
-    const { hotel, spots } = getCityPlaces(cityId);
+    const { hotel, spots, metros } = getCityPlaces(cityId);
     const listEl = document.getElementById("map-places-list");
     const items = [];
 
@@ -525,17 +620,37 @@
       `);
     }
 
-    spots.forEach((s, idx) => {
-      items.push(`
-        <div class="map-place-item" data-focus-key="spot-${s.id}">
-          <div class="map-place-text">
-            <strong>${idx + 1}. ${s.name} ${s.fromExcel ? "📋" : ""}</strong>
-            <span>${s.dayLabel} · 🚶 ${s.walkFromHotel}</span>
+    if (spots.length > 0) {
+      items.push(`<div class="map-section-subtitle">✨ Atracciones y panoramas (${spots.length})</div>`);
+      spots.forEach((s, idx) => {
+        const starMark = s.landmarkArt ? "✨ " : "";
+        items.push(`
+          <div class="map-place-item" data-focus-key="spot-${s.id}">
+            <div class="map-place-text">
+              <strong>${starMark}${idx + 1}. ${s.name} ${s.fromExcel ? "📋" : ""}</strong>
+              <span>${s.dayLabel} · 🚶 ${s.walkFromHotel}${s.metro ? ` · 🚇 ${s.metro}` : ""}</span>
+            </div>
+            <a class="btn-mini-link" href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
           </div>
-          <a class="btn-mini-link" href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
-        </div>
-      `);
-    });
+        `);
+      });
+    }
+
+    if (showMetros && metros.length > 0) {
+      const label = cityId === "venecia" ? "⛴️ Paradas de Vaporetto cercanas" : "🚇 Estaciones de Metro cercanas";
+      items.push(`<div class="map-section-subtitle">${label} (${metros.length})</div>`);
+      metros.forEach((mt) => {
+        items.push(`
+          <div class="map-place-item is-metro" data-focus-key="metro-${mt.id}">
+            <div class="map-place-text">
+              <strong>${mt.type === "vaporetto" ? "⛴️" : "🚇"} ${mt.name} (${mt.lines})</strong>
+              <span>${mt.note}</span>
+            </div>
+            <a class="btn-mini-link" href="${mapsUrl(mt.mapsQuery)}" target="_blank" rel="noopener">Maps</a>
+          </div>
+        `);
+      });
+    }
 
     listEl.innerHTML = items.join("");
 
@@ -630,6 +745,7 @@
     renderDays();
     renderHotels();
     renderMapCityChips();
+    setupMetroToggle();
     renderTickets();
     renderTips();
   }
