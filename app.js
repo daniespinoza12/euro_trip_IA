@@ -11,6 +11,7 @@
   let checklistFilter = "all";
   let mapCityId = "barcelona";
   let mapDayDate = "2026-12-15"; // Primer día completo de Barcelona por defecto
+  let mapPlanKey = "classic"; // classic | relaxed | explorer
   let showMetros = true;
   let leafletMap = null;
   let markersLayer = null;
@@ -459,15 +460,149 @@
     return fullDay ? fullDay.date : cityDays[0].date;
   }
 
-  function getOrderedSpotsForDay(day) {
-    if (!day || !day.spots) return [];
-    const savedOrder = state.dayRouteOrder[day.date];
-    const validSpots = day.spots.filter((s) => typeof s.lat === "number" && typeof s.lng === "number");
+  // Planes alternativos curados por ciudad (se combinan con el Plan Clásico de cada día)
+  const CITY_ALT_PLANS = {
+    "madrid-1": {
+      relaxed: {
+        label: "🌿 Plan 2: Suave",
+        subtitle: "Solo cena cerca del hotel",
+        title: "Noche tranquila anti jet-lag",
+        spotIds: ["mad1-letras"]
+      },
+      explorer: {
+        label: "🧭 Plan 3: Parque + Tapas",
+        subtitle: "Retiro al atardecer y tapas",
+        title: "Paseo verde y primeras tapas",
+        spotIds: ["mad1-prado-walk", "mad1-letras"]
+      }
+    },
+    "barcelona": {
+      relaxed: {
+        label: "🌿 Plan 2: Suave",
+        subtitle: "Plano, cafés y arquitectura",
+        title: "Eixample plano sin cuestas + El Nacional",
+        spotIds: ["bcn-sagrada", "bcn-santpau", "bcn-paseo-gracia", "bcn-ciutat-comtal"]
+      },
+      explorer: {
+        label: "🧭 Plan 3: Mar y Gótico",
+        subtitle: "Boquería, Born y playa",
+        title: "Mercado, barrios históricos y brisa marina",
+        spotIds: ["bcn-boqueria", "bcn-fira-santa-llucia", "bcn-born", "bcn-barceloneta"]
+      }
+    },
+    "paris": {
+      relaxed: {
+        label: "🌿 Plan 2: Suave",
+        subtitle: "Bistrós, Torre Eiffel y Sena",
+        title: "París clásico a paso lento cerca del hotel",
+        spotIds: ["par-ruecler", "par-eiffel", "par-sena", "par-invalides"]
+      },
+      explorer: {
+        label: "🎄 Plan 3: Navidad",
+        subtitle: "Luces, mercados y vitrinas",
+        title: "Ruta navideña: Galeries, Tullerías y Campos Elíseos",
+        spotIds: ["par-galeries", "par-tullerias", "par-campos", "par-eiffel"]
+      }
+    },
+    "venecia": {
+      relaxed: {
+        label: "🌿 Plan 2: A pie",
+        subtitle: "San Marcos, café y librería",
+        title: "Venecia sin apuro a pasos del alojamiento",
+        spotIds: ["ven-sanmarcos-noche", "ven-florian", "ven-acqua-alta", "ven-rialto", "ven-cicchetti"]
+      },
+      explorer: {
+        label: "⛴️ Plan 3: Islas",
+        subtitle: "Gran Canal, Murano y Burano",
+        title: "Venecia por agua: islas de colores y Dorsoduro",
+        spotIds: ["ven-vaporetto", "ven-murano", "ven-burano", "ven-dorsoduro"]
+      }
+    },
+    "roma": {
+      relaxed: {
+        label: "🌿 Plan 2: Plazas",
+        subtitle: "100% plano junto al Panteón",
+        title: "Plazas, fuentes, gelato y cafés históricos",
+        spotIds: ["rom-panteon", "rom-tazza", "rom-navona", "rom-trevi", "rom-espana"]
+      },
+      explorer: {
+        label: "🏛️ Plan 3: Historia",
+        subtitle: "Coliseo, Monti y Trastevere",
+        title: "Roma Imperial y cierre bohemio en Trastevere",
+        spotIds: ["rom-coliseo", "rom-venezia", "rom-monti", "rom-trastevere"]
+      }
+    },
+    "madrid-2": {
+      relaxed: {
+        label: "🎄 Plan 2: Navideño",
+        subtitle: "Sol, San Miguel y churros",
+        title: "Luces de Navidad, tapas y chocolate caliente",
+        spotIds: ["mad2-plazamayor", "mad2-sanmiguel", "mad2-sangines", "mad2-granvia"]
+      },
+      explorer: {
+        label: "🏛️ Plan 3: Arte y Retiro",
+        subtitle: "Prado, Retiro y Palacio",
+        title: "Grandes clásicos madrileños y cena de despedida",
+        spotIds: ["mad2-prado", "mad2-retiro", "mad2-palacio", "mad2-despedida"]
+      }
+    }
+  };
+
+  function getAllSpotsIndexForCity(cityId) {
+    const map = {};
+    TRIP_DATA.days
+      .filter((d) => d.cityId === cityId)
+      .forEach((d) => {
+        (d.spots || []).forEach((s) => {
+          if (!map[s.id] && typeof s.lat === "number" && typeof s.lng === "number") {
+            map[s.id] = { ...s, dayLabel: d.dateLabel };
+          }
+        });
+      });
+    return map;
+  }
+
+  function getPlansForDay(cityId, day) {
+    if (!day) return [];
+    const spotIndex = getAllSpotsIndexForCity(cityId);
+    const classicSpots = (day.spots || []).filter((s) => typeof s.lat === "number" && typeof s.lng === "number");
+    const plans = [
+      {
+        key: "classic",
+        label: "📋 Plan 1: Clásico",
+        subtitle: "Propuesto del día / Excel",
+        title: day.title,
+        spots: classicSpots
+      }
+    ];
+
+    const cityAlts = CITY_ALT_PLANS[cityId];
+    if (cityAlts) {
+      ["relaxed", "explorer"].forEach((k) => {
+        const alt = cityAlts[k];
+        if (!alt) return;
+        const resolved = alt.spotIds.map((id) => spotIndex[id]).filter(Boolean);
+        if (resolved.length > 0) {
+          plans.push({
+            key: k,
+            label: alt.label,
+            subtitle: alt.subtitle,
+            title: alt.title,
+            spots: resolved
+          });
+        }
+      });
+    }
+    return plans;
+  }
+
+  function getOrderedSpotsForPlan(routeKey, baseSpots) {
+    const savedOrder = state.dayRouteOrder[routeKey];
     if (!Array.isArray(savedOrder) || savedOrder.length === 0) {
-      return validSpots;
+      return baseSpots;
     }
     const byId = {};
-    validSpots.forEach((s) => {
+    baseSpots.forEach((s) => {
       byId[s.id] = s;
     });
     const ordered = [];
@@ -539,8 +674,10 @@
       btn.addEventListener("click", () => {
         mapCityId = btn.dataset.mapCity;
         mapDayDate = getDefaultDayForCity(mapCityId);
+        mapPlanKey = "classic";
         renderMapCityChips();
         renderMapDayChips();
+        renderMapPlanButtons();
         updateMapForCity(mapCityId);
       });
     });
@@ -564,7 +701,47 @@
     row.querySelectorAll(".chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapDayDate = btn.dataset.mapDay;
+        mapPlanKey = "classic";
         renderMapDayChips();
+        renderMapPlanButtons();
+        updateMapForCity(mapCityId);
+      });
+    });
+  }
+
+  function renderMapPlanButtons() {
+    const row = document.getElementById("map-plans-row");
+    if (!row) return;
+    if (mapDayDate === "all") {
+      row.innerHTML = "";
+      row.style.display = "none";
+      return;
+    }
+
+    const day = TRIP_DATA.days.find((d) => d.cityId === mapCityId && d.date === mapDayDate);
+    const plans = getPlansForDay(mapCityId, day);
+    if (plans.length <= 1) {
+      row.innerHTML = "";
+      row.style.display = "none";
+      return;
+    }
+
+    row.style.display = "";
+    row.innerHTML = plans
+      .map(
+        (p) => `
+        <button type="button" class="plan-option-btn ${mapPlanKey === p.key ? "active" : ""}" data-plan-key="${p.key}">
+          <strong>${p.label}</strong>
+          <span>${p.subtitle}</span>
+        </button>
+      `
+      )
+      .join("");
+
+    row.querySelectorAll("[data-plan-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mapPlanKey = btn.dataset.planKey;
+        renderMapPlanButtons();
         updateMapForCity(mapCityId);
       });
     });
@@ -605,8 +782,14 @@
     if (mapDayDate !== "all") {
       const day = TRIP_DATA.days.find((d) => d.cityId === cityId && d.date === mapDayDate);
       if (day) {
-        const orderedSpots = getOrderedSpotsForDay(day).map((s) => ({ ...s, dayLabel: day.dateLabel }));
-        return { hotel, spots: orderedSpots, metros, selectedDay: day };
+        const plans = getPlansForDay(cityId, day);
+        const activePlan = plans.find((p) => p.key === mapPlanKey) || plans[0];
+        const routeKey = day.date + "__" + activePlan.key;
+        const orderedSpots = getOrderedSpotsForPlan(routeKey, activePlan.spots).map((s) => ({
+          ...s,
+          dayLabel: day.dateLabel
+        }));
+        return { hotel, spots: orderedSpots, metros, selectedDay: day, activePlan, routeKey };
       }
     }
 
@@ -624,7 +807,7 @@
         });
       });
 
-    return { hotel, spots, metros, selectedDay: null };
+    return { hotel, spots, metros, selectedDay: null, activePlan: null, routeKey: null };
   }
 
   function setupMetroToggle() {
@@ -779,28 +962,28 @@
     renderMapPlacesList(cityId);
   }
 
-  function moveSpotInDay(dayDate, spots, index, delta) {
+  function moveSpotInDay(routeKey, spots, index, delta) {
     const targetIdx = index + delta;
     if (targetIdx < 0 || targetIdx >= spots.length) return;
     const ids = spots.map((s) => s.id);
     const tmp = ids[index];
     ids[index] = ids[targetIdx];
     ids[targetIdx] = tmp;
-    state.dayRouteOrder[dayDate] = ids;
+    state.dayRouteOrder[routeKey] = ids;
     saveState();
     showToast("Orden del recorrido actualizado 👣");
     updateMapForCity(mapCityId);
   }
 
   function renderMapPlacesList(cityId) {
-    const { hotel, spots, metros, selectedDay } = getCityPlaces(cityId);
+    const { hotel, spots, metros, selectedDay, activePlan, routeKey } = getCityPlaces(cityId);
     const summaryEl = document.getElementById("map-route-summary");
     const listEl = document.getElementById("map-places-list");
     const items = [];
 
     // Resumen del recorrido propuesto para el día seleccionado
     if (summaryEl) {
-      if (selectedDay) {
+      if (selectedDay && activePlan) {
         const activeSpots = spots.filter((s) => !state.omittedSpots[s.id]);
         let totalKm = 0;
         let prev = hotel ? { lat: hotel.lat, lng: hotel.lng } : null;
@@ -818,13 +1001,13 @@
 
         const gmapsRouteUrl = buildGoogleMapsRouteUrl(hotel, activeSpots);
         const hasCustomOrder =
-          Boolean(state.dayRouteOrder[selectedDay.date]) ||
+          Boolean(state.dayRouteOrder[routeKey]) ||
           spots.some((s) => Boolean(state.omittedSpots[s.id]));
 
         summaryEl.innerHTML = `
           <div class="route-summary-card">
             <div class="route-summary-top">
-              <div class="route-summary-title">👣 Recorrido ${selectedDay.dateLabel}: ${selectedDay.title}</div>
+              <div class="route-summary-title">${activePlan.label} (${selectedDay.dateLabel}): ${activePlan.title}</div>
             </div>
             <div class="route-summary-meta">
               ${activeSpots.length} parada${activeSpots.length === 1 ? "" : "s"} activa${activeSpots.length === 1 ? "" : "s"} desde el hotel · ${distText}
@@ -845,7 +1028,7 @@
         const resetBtn = document.getElementById("btn-reset-route");
         if (resetBtn) {
           resetBtn.addEventListener("click", () => {
-            delete state.dayRouteOrder[selectedDay.date];
+            delete state.dayRouteOrder[routeKey];
             spots.forEach((s) => delete state.omittedSpots[s.id]);
             saveState();
             showToast("Recorrido sugerido restablecido");
@@ -972,14 +1155,14 @@
       listEl.querySelectorAll("[data-move-up]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          moveSpotInDay(selectedDay.date, spots, Number(btn.dataset.moveUp), -1);
+          moveSpotInDay(routeKey, spots, Number(btn.dataset.moveUp), -1);
         });
       });
 
       listEl.querySelectorAll("[data-move-down]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          moveSpotInDay(selectedDay.date, spots, Number(btn.dataset.moveDown), 1);
+          moveSpotInDay(routeKey, spots, Number(btn.dataset.moveDown), 1);
         });
       });
 
@@ -1230,6 +1413,7 @@
     mapDayDate = getDefaultDayForCity(mapCityId);
     renderMapCityChips();
     renderMapDayChips();
+    renderMapPlanButtons();
     setupMetroToggle();
     renderTickets();
     renderTips();
