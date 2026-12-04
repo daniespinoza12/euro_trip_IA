@@ -1555,17 +1555,50 @@ const TRIP_DATA = {
 
   checklistGroups: [
     {
+      id: "maleta-ropa",
+      icon: "🧥",
+      title: "Maleta por persona — 19 días / 17 noches (Invierno 3°C a 13°C)",
+      items: [
+        { id: "chk-parka", text: "1 parka o abrigo principal abrigado, liviano y resistente a lluvia/viento (llévalo puesto en el avión)" },
+        { id: "chk-chaqueta2", text: "1 chaqueta intermedia liviana o polar/pluma delgado (para combinar en capas o días soleados)" },
+        { id: "chk-termica", text: "3 primeras capas térmicas (poleras manga larga térmicas + 1 o 2 calzas térmicas para París/Venecia)" },
+        { id: "chk-poleras", text: "6 a 7 poleras o camisas manga larga (reutilizables con 1 lavado a mitad del viaje)" },
+        { id: "chk-chalecos", text: "3 a 4 chalecos, sweaters o polerones cómodos" },
+        { id: "chk-pantalones", text: "3 pantalones cómodos (ej. 2 jeans/gabardina + 1 pantalón más relajado/viaje)" },
+        { id: "chk-navidad", text: "1 tenida un poco más arreglada para la cena de Nochebuena (24 dic) y Navidad (25 dic) en Roma" },
+        { id: "chk-interior", text: "10 a 12 prendas de ropa interior (pensando en hacer 1 lavado rápido a mitad del viaje)" },
+        { id: "chk-calcetines", text: "8 a 10 pares de calcetines abrigados (ojalá lana merino o térmicos, secan rápido)" },
+        { id: "chk-pijama", text: "2 pijamas cómodos (adentro de hoteles y deptos hay calefacción, no hace falta pijama polar grueso)" },
+        { id: "chk-zapatillas", text: "2 pares de calzado ya amoldados (1 zapatilla muy cómoda caminadora + 1 botín o segunda zapatilla por si llueve)" },
+        { id: "chk-guantes", text: "1 gorro, 1 bufanda/cuello abrigado y 1 par de guantes (ojalá táctiles para usar el celular)" },
+        { id: "chk-paraguas", text: "1 paraguas compacto plegable por cada 2 personas + 1 bolsa plegable para ropa sucia" },
+        { id: "chk-lavado", text: "Plan de 1 lavado a mitad del viaje (en Barcelona/Roma tienen depto, o lavandería rápida en París) para no cargar maletas gigantes en los trenes" }
+      ]
+    },
+    {
+      id: "mano-vuelo",
+      icon: "🎒",
+      title: "Mochila / Equipaje de Mano (Vuelo 13h + Día a Día)",
+      items: [
+        { id: "chk-muda-mano", text: "1 muda completa (ropa interior, calcetines y polera) en equipaje de mano por si se retrasa la maleta" },
+        { id: "chk-ropa-vuelo", text: "Ropa cómoda para el vuelo nocturno de 13h + calcetines extras" },
+        { id: "chk-almohada", text: "Almohada de cuello, tapones de oídos y antifaz para dormir en el avión" },
+        { id: "chk-mochila", text: "Mochila liviana o cartera cruzada con cierre seguro para caminar (anti-carteristas en metro)" },
+        { id: "chk-botella", text: "1 botella reutilizable vacía (se rellena tras seguridad y en las fuentes de agua potable de Roma)" }
+      ]
+    },
+    {
       id: "docs",
       icon: "📄",
       title: "Documentos, Trámites y Dinero",
       items: [
-        { id: "chk-pasaporte", text: "Pasaportes vigentes (mínimo 6 meses desde el regreso) + foto guardada en el celular" },
+        { id: "chk-pasaporte", text: "4 pasaportes vigentes (mínimo 6 meses desde el 30 dic) + foto guardada en cada celular" },
         { id: "chk-seguro", text: "Seguro de viaje obligatorio (cobertura Schengen ≥ €30.000) con póliza en PDF e impresa" },
         { id: "chk-etias", text: "Revisar si aplica autorización ETIAS para chilenos a fines de 2026" },
         { id: "chk-bancos", text: "Avisar viaje a los bancos y activar tarjetas de crédito/débito para compras en Europa" },
-        { id: "chk-euros", text: "Llevar algo de efectivo en Euros (€200–€300 en billetes chicos para cafés, taxis y propinas)" },
-        { id: "chk-esim", text: "Internet en el celular (eSIM Europa o plan roaming) para usar Google Maps y esta app" },
-        { id: "chk-pdfs", text: "Carpeta offline en el celular con reservas de vuelos, trenes y los 6 hoteles" }
+        { id: "chk-euros", text: "Efectivo en Euros (€200–€300 en billetes de €10/€20 para cafés, taxis y propinas)" },
+        { id: "chk-esim", text: "Internet en los celulares (eSIM Europa 20 días o plan roaming) para Google Maps y esta app" },
+        { id: "chk-pdfs", text: "Carpeta sin internet en el celular con pasajes aéreos, trenes y reservas de los 6 hoteles" }
       ]
     },
     {
@@ -1573,7 +1606,7 @@ const TRIP_DATA = {
       icon: "🗓️",
       title: "Reservas Clave que Pueden Faltar",
       items: [
-        { id: "chk-cena24", text: "Reservar cena de Nochebuena (24 dic en Roma) — ¡se llena semanas antes!" },
+        { id: "chk-cena24", text: "Reservar cena de Nochebuena (24 dic en Roma) — ¡se agota semanas antes!" },
         { id: "chk-cena25", text: "Reservar almuerzo o cena de Navidad (25 dic en Roma)" },
         { id: "chk-checkin-apt", text: "Coordinar hora de llegada por WhatsApp con Eve Luxury Apartments (Roma) y depto Puerta del Sol (Madrid)" },
         { id: "chk-ent-sep", text: "Revisar entradas en SEPTIEMBRE (Versalles, Louvre y Torre Eiffel según el Excel)" },
@@ -1583,41 +1616,27 @@ const TRIP_DATA = {
       ]
     },
     {
-      id: "ropa",
-      icon: "🧥",
-      title: "Ropa de Invierno (3°C a 13°C en diciembre)",
-      items: [
-        { id: "chk-termica", text: "Primera capa térmica liviana (polera y calza/pantalón térmico para los días más fríos)" },
-        { id: "chk-parka", text: "Parka o abrigo cortaviento/impermeable cómodo (fácil de sacar en trenes y museos)" },
-        { id: "chk-guantes", text: "Gorro, bufanda y guantes (ojalá táctiles para sacar fotos con el celular)" },
-        { id: "chk-zapatillas", text: "Zapatillas muy cómodas y ya amoldadas (ojalá resistentes a lluvia ligera)" },
-        { id: "chk-calcetines", text: "Calcetines abrigados (térmicos o lana merino)" },
-        { id: "chk-paraguas", text: "Paraguas compacto plegable (muy útil en París y Venecia)" },
-        { id: "chk-ropa-vuelo", text: "Ropa holgada y cómoda para el vuelo nocturno de 13 horas" }
-      ]
-    },
-    {
       id: "tech",
       icon: "🔌",
-      title: "Tecnología y Enchufes (Europa)",
+      title: "Tecnología y Enchufes (Para los 4)",
       items: [
-        { id: "chk-adaptador", text: "Adaptadores de enchufe europeo Tipo C (2 patas redondas delgadas — sirve en España, Francia e Italia)" },
-        { id: "chk-powerbank", text: "Batería externa (Power Bank) — el frío descarga el celular más rápido al usar mapa y fotos" },
-        { id: "chk-cargador", text: "Cargador múltiple USB y cables para cargar varios teléfonos en el hotel" },
-        { id: "chk-audifonos", text: "Audífonos para el vuelo de 13h y para audioguías (Sagrada Familia, Louvre, Versalles)" }
+        { id: "chk-adaptador", text: "3 a 4 adaptadores de enchufe europeo Tipo C (2 patas redondas delgadas — sirve en España, Francia e Italia)" },
+        { id: "chk-powerbank", text: "2 baterías externas (Power Bank) — el frío descarga el celular más rápido al usar GPS y fotos" },
+        { id: "chk-cargador", text: "1 cargador múltiple USB (4 puertos) + cables de carga para cargar todos los teléfonos en el hotel" },
+        { id: "chk-audifonos", text: "Audífonos para el vuelo de 13h y para audioguías (Sagrada Familia, Louvre, Versalles)" },
+        { id: "chk-candado", text: "Candados TSA y etiqueta con nombre/teléfono en cada maleta (y 1 pesa de maleta portátil opcional)" }
       ]
     },
     {
       id: "salud",
       icon: "💊",
-      title: "Salud, Botiquín y Comodidad",
+      title: "Salud, Aseo y Botiquín (19 días)",
       items: [
-        { id: "chk-remedios", text: "Medicamentos de uso diario en el equipaje de mano (+3 días extra y copia de receta)" },
-        { id: "chk-botiquin", text: "Botiquín básico: analgésico, antihistamínico, acidez/estómago y parches para ampollas" },
-        { id: "chk-crema", text: "Crema hidratante de manos/cara y bálsamo labial (el frío y la calefacción resecan mucho)" },
-        { id: "chk-almohada", text: "Almohada de cuello, tapones de oídos y antifaz para dormir en el avión" },
-        { id: "chk-mochila", text: "Mochila pequeña o cartera cruzada con cierre seguro para caminar (anti-carteristas en metro)" },
-        { id: "chk-candado", text: "Candados TSA y etiqueta con nombre/teléfono en cada maleta" }
+        { id: "chk-remedios", text: "Medicamentos de uso diario para 22 días (19 + 3 de margen) en equipaje de mano + copia de receta" },
+        { id: "chk-botiquin", text: "Botiquín familiar: ibuprofeno/paracetamol, antihistamínico, acidez/estómago, antigripal y parches para ampollas (Compeed)" },
+        { id: "chk-crema", text: "Crema hidratante de manos/cara y bálsamo labial (el frío seco y la calefacción resecan mucho)" },
+        { id: "chk-aseo", text: "Neceser de aseo (cepillo, pasta, desodorante, protector solar facial) — líquidos ≤ 100 ml si van en cabina" },
+        { id: "chk-lentes", text: "Lentes ópticos de repuesto (si usan) y lentes de sol para días despejados de invierno" }
       ]
     }
   ]
