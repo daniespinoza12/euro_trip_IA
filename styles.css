@@ -1412,6 +1412,72 @@ button {
   transition: width 0.25s ease;
 }
 
+.tickets-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.subtab-btn {
+  min-height: 46px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.subtab-btn.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(30, 42, 58, 0.2);
+}
+
+.confirmed-excel-card {
+  background: #F6FBF8;
+  border: 1.5px solid #B4D7C8;
+  border-radius: var(--radius-lg);
+  padding: 15px;
+}
+
+.confirmed-excel-card h3 {
+  font-size: 1.05rem;
+  color: var(--sage);
+  margin-bottom: 10px;
+}
+
+.confirmed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confirmed-row {
+  background: #FFFFFF;
+  border: 1px solid #D7EAE1;
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.85rem;
+}
+
+.confirmed-row strong {
+  display: block;
+  color: var(--ink);
+}
+
+.confirmed-row span {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
 .ticket-card {
   background: var(--surface);
   border: 1.5px solid var(--border);

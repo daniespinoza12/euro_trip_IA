@@ -108,11 +108,17 @@
     <!-- VISTA 4: ENTRADAS Y CONSEJOS -->
     <section id="view-entradas" class="view" aria-label="Entradas, precios y consejos">
       <div class="section-intro">
-        <h2>Entradas y Recordatorios</h2>
-        <p>Precios y horarios del Excel. Marca cada entrada cuando ya esté comprada (se guarda en tu teléfono).</p>
+        <h2>Entradas y Reservas</h2>
+        <p>Precios y horarios del Excel. Cambia de pestaña para ver solo las ya compradas, las pendientes o todas.</p>
       </div>
       <div id="tickets-progress" class="tickets-progress"></div>
+      <div class="tickets-subtabs" id="tickets-subtabs" role="tablist" aria-label="Filtrar entradas">
+        <button type="button" class="subtab-btn active" data-tkt-tab="bought" role="tab">✅ Ya compradas</button>
+        <button type="button" class="subtab-btn" data-tkt-tab="pending" role="tab">⏳ Por comprar</button>
+        <button type="button" class="subtab-btn" data-tkt-tab="all" role="tab">📋 Todas</button>
+      </div>
       <div id="tickets-container" class="cards-stack"></div>
+      <div id="excel-confirmed-box" class="cards-stack" style="margin-top:16px;"></div>
 
       <div class="section-intro tips-header">
         <h2>Consejos Clave para Diciembre</h2>

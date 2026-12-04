@@ -208,6 +208,7 @@ const TRIP_DATA = {
     {
       id: "tkt-versalles",
       spotIds: ["par-versalles"],
+      fromExcel: true,
       name: "Palacio de Versalles (Passport)",
       city: "París (Vie 18 o Sáb 19 dic)",
       price: "€42",
@@ -220,6 +221,7 @@ const TRIP_DATA = {
     {
       id: "tkt-louvre",
       spotIds: ["par-louvre"],
+      fromExcel: true,
       name: "Museo del Louvre",
       city: "París (Dom 20 dic)",
       price: "€32",
@@ -232,6 +234,7 @@ const TRIP_DATA = {
     {
       id: "tkt-eiffel",
       spotIds: ["par-eiffel", "par-eiffel-dia"],
+      fromExcel: true,
       name: "Torre Eiffel",
       city: "París (Jue 17 – Sáb 19 dic)",
       price: "€36,70",
@@ -244,6 +247,7 @@ const TRIP_DATA = {
     {
       id: "tkt-notredame",
       spotIds: ["par-notredame", "par-sainte-chapelle"],
+      fromExcel: true,
       name: "Catedral de Notre Dame + Sainte-Chapelle",
       city: "París (Vie 18 / Sáb 19 dic)",
       price: "Gratis / ~€13",
@@ -268,6 +272,7 @@ const TRIP_DATA = {
     {
       id: "tkt-parkguell",
       spotIds: ["bcn-parkguell"],
+      fromExcel: true,
       name: "Park Güell (Zona Monumental)",
       city: "Barcelona (Mar 15 o Mié 16 dic)",
       price: "€18",
@@ -280,6 +285,7 @@ const TRIP_DATA = {
     {
       id: "tkt-estadio",
       spotIds: ["bcn-campnou"],
+      fromExcel: true,
       name: "Estadio FC Barcelona (Camp Nou / Tour)",
       city: "Barcelona (Mié 16 dic)",
       price: "€69",

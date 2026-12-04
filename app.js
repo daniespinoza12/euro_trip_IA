@@ -9,6 +9,7 @@
   let selectedCity = "all";
   let selectedCategory = "all";
   let checklistFilter = "all";
+  let ticketTab = "bought"; // bought | pending | all
   let mapCityId = "barcelona";
   let mapDayDate = "2026-12-15"; // Primer día completo de Barcelona por defecto
   let mapPlanKey = "classic"; // classic | relaxed | explorer
@@ -1247,65 +1248,156 @@
   }
 
   // ---------- Vista Entradas y Consejos ----------
+  function setupTicketSubtabs() {
+    const row = document.getElementById("tickets-subtabs");
+    if (!row) return;
+    row.querySelectorAll("[data-tkt-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ticketTab = btn.dataset.tktTab;
+        renderTickets();
+      });
+    });
+  }
+
   function renderTickets() {
     const total = TRIP_DATA.tickets.length;
-    const boughtCount = TRIP_DATA.tickets.filter((t) => state.boughtTickets[t.id]).length;
+    const boughtTickets = TRIP_DATA.tickets.filter((t) => state.boughtTickets[t.id]);
+    const pendingTickets = TRIP_DATA.tickets.filter((t) => !state.boughtTickets[t.id]);
+    const boughtCount = boughtTickets.length;
     const pct = Math.round((boughtCount / total) * 100);
 
     document.getElementById("tickets-progress").innerHTML = `
-      <div>Entradas listas: <strong>${boughtCount} de ${total}</strong> (${pct}%)</div>
+      <div>Entradas de atracciones listas: <strong>${boughtCount} de ${total}</strong> (${pct}%)</div>
       <div class="progress-bar-bg">
         <div class="progress-bar-fill" style="width:${pct}%"></div>
       </div>
     `;
 
+    // Actualizar contadores y estado activo de sub-pestañas
+    const subtabsRow = document.getElementById("tickets-subtabs");
+    if (subtabsRow) {
+      subtabsRow.querySelectorAll("[data-tkt-tab]").forEach((btn) => {
+        const key = btn.dataset.tktTab;
+        btn.classList.toggle("active", key === ticketTab);
+        if (key === "bought") btn.textContent = `✅ Compradas (${boughtCount})`;
+        if (key === "pending") btn.textContent = `⏳ Faltan (${pendingTickets.length})`;
+        if (key === "all") btn.textContent = `📋 Todas (${total})`;
+      });
+    }
+
+    let listToShow = TRIP_DATA.tickets;
+    if (ticketTab === "bought") listToShow = boughtTickets;
+    if (ticketTab === "pending") listToShow = pendingTickets;
+
     const container = document.getElementById("tickets-container");
-    container.innerHTML = TRIP_DATA.tickets
-      .map((t) => {
-        const isBought = Boolean(state.boughtTickets[t.id]);
-        const savedTime = (state.ticketTimes && state.ticketTimes[t.id]) || "";
-        return `
-          <article class="ticket-card ${isBought ? "bought" : ""}">
-            <div class="ticket-top">
-              <div class="ticket-name">${t.name}</div>
-              <span class="ticket-price">${t.price}</span>
+    if (listToShow.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p><strong>${
+            ticketTab === "bought"
+              ? "Todavía no has marcado entradas de atracciones como compradas."
+              : "¡Excelente! Ya marcaste todas las entradas como compradas."
+          }</strong></p>
+          ${
+            ticketTab === "bought"
+              ? `<p style="margin-top:8px;">Toca la pestaña <strong>⏳ Faltan</strong> o <strong>📋 Todas</strong> para ir marcando las que ya compraron (y se destacarán en el Mapa).</p>`
+              : ""
+          }
+        </div>
+      `;
+    } else {
+      container.innerHTML = listToShow
+        .map((t) => {
+          const isBought = Boolean(state.boughtTickets[t.id]);
+          const savedTime = (state.ticketTimes && state.ticketTimes[t.id]) || "";
+          return `
+            <article class="ticket-card ${isBought ? "bought" : ""}">
+              <div class="ticket-top">
+                <div class="ticket-name">
+                  ${t.name}
+                  ${t.fromExcel ? '<span class="excel-pill" style="margin-left:6px;vertical-align:middle;">📋 Excel</span>' : ""}
+                </div>
+                <span class="ticket-price">${t.price}</span>
+              </div>
+              <div class="ticket-meta">
+                📍 ${t.city} · 🕒 ${t.hours}<br />
+                ${t.closedNote}
+              </div>
+              <div class="ticket-reminder">🗓️ ${t.excelReminder}</div>
+              <div class="ticket-time-row">
+                <label for="time-${t.id}">⏰ Hora reservada:</label>
+                <input
+                  type="text"
+                  id="time-${t.id}"
+                  class="ticket-time-input"
+                  data-ticket-time="${t.id}"
+                  value="${escapeHtml(savedTime)}"
+                  placeholder="ej. 09:30"
+                  maxlength="16"
+                />
+              </div>
+              <div class="ticket-actions">
+                <button type="button" class="btn-action btn-visit ${isBought ? "active" : ""}" data-ticket-id="${t.id}">
+                  ${isBought ? "✓ Ya comprada" : "○ Marcar comprada"}
+                </button>
+                <a class="btn-action" href="${t.url}" target="_blank" rel="noopener">
+                  🔗 Web oficial
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // En la pestaña "Ya compradas", mostrar también las reservas ya confirmadas en el Excel (vuelos, trenes y 6 hoteles)
+    const confirmedBox = document.getElementById("excel-confirmed-box");
+    if (confirmedBox) {
+      if (ticketTab === "bought") {
+        const excelTransports = TRIP_DATA.days.filter((d) => d.transport && d.transport.fromExcel);
+        confirmedBox.innerHTML = `
+          <section class="confirmed-excel-card">
+            <h3>✈️🚆 Pasajes y Trenes ya agendados en el Excel (${excelTransports.length})</h3>
+            <div class="confirmed-list">
+              ${excelTransports
+                .map(
+                  (d) => `
+                  <div class="confirmed-row">
+                    <strong>${d.dateLabel} · ${d.transport.label}</strong>
+                    <span>Salida ${d.transport.departure} (${d.transport.from}) → Llegada ${d.transport.arrival} (${d.transport.to})</span>
+                  </div>
+                `
+                )
+                .join("")}
             </div>
-            <div class="ticket-meta">
-              📍 ${t.city} · 🕒 ${t.hours}<br />
-              ${t.closedNote}
+          </section>
+          <section class="confirmed-excel-card">
+            <h3>🏨 6 Alojamientos reservados en Booking (Excel)</h3>
+            <div class="confirmed-list">
+              ${TRIP_DATA.hotels
+                .map(
+                  (h) => `
+                  <div class="confirmed-row">
+                    <strong>${h.cityName}: ${h.name}</strong>
+                    <span>${h.dates}${h.pendingPayment ? ` · ⚠️ ${h.pendingPayment}` : " · Sin pagos pendientes anotados"}</span>
+                  </div>
+                `
+                )
+                .join("")}
             </div>
-            <div class="ticket-reminder">🗓️ ${t.excelReminder}</div>
-            <div class="ticket-time-row">
-              <label for="time-${t.id}">⏰ Hora reservada:</label>
-              <input
-                type="text"
-                id="time-${t.id}"
-                class="ticket-time-input"
-                data-ticket-time="${t.id}"
-                value="${escapeHtml(savedTime)}"
-                placeholder="ej. 09:30"
-                maxlength="16"
-              />
-            </div>
-            <div class="ticket-actions">
-              <button type="button" class="btn-action btn-visit ${isBought ? "active" : ""}" data-ticket-id="${t.id}">
-                ${isBought ? "✓ Ya comprada" : "○ Marcar comprada"}
-              </button>
-              <a class="btn-action" href="${t.url}" target="_blank" rel="noopener">
-                🔗 Web oficial
-              </a>
-            </div>
-          </article>
+          </section>
         `;
-      })
-      .join("");
+      } else {
+        confirmedBox.innerHTML = "";
+      }
+    }
 
     container.querySelectorAll("[data-ticket-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.ticketId;
         state.boughtTickets[id] = !state.boughtTickets[id];
         saveState();
-        showToast(state.boughtTickets[id] ? "¡Marcada como comprada! Ya destaca en el Mapa 🎟️" : "Entrada pendiente");
+        showToast(state.boughtTickets[id] ? "¡Marcada como comprada! Ya destaca en el Mapa 🎟️" : "Movida a pendientes");
         renderTickets();
         renderDays();
         if (leafletMap) updateMapForCity(mapCityId);
@@ -1508,6 +1600,7 @@
     renderMapDayChips();
     renderMapPlanButtons();
     setupMetroToggle();
+    setupTicketSubtabs();
     renderTickets();
     renderTips();
     setupChecklistControls();
