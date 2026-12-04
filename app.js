@@ -54,6 +54,7 @@
           favorites: parsed.favorites || {},
           visited: parsed.visited || {},
           boughtTickets: parsed.boughtTickets || {},
+          ticketTimes: parsed.ticketTimes || {},
           checkedItems: parsed.checkedItems || {},
           customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : [],
           dayRouteOrder: parsed.dayRouteOrder || {},
@@ -68,6 +69,7 @@
       favorites: {},
       visited: {},
       boughtTickets: {},
+      ticketTimes: {},
       checkedItems: {},
       customChecklist: [],
       dayRouteOrder: {},
@@ -190,6 +192,17 @@
     return TRIP_DATA.hotels.find((h) => h.id === id) || null;
   }
 
+  function getBoughtTicketInfoForSpot(spotId) {
+    const ticket = TRIP_DATA.tickets.find(
+      (t) => Array.isArray(t.spotIds) && t.spotIds.includes(spotId) && state.boughtTickets[t.id]
+    );
+    if (!ticket) return null;
+    return {
+      ticket,
+      time: (state.ticketTimes && state.ticketTimes[ticket.id]) || ""
+    };
+  }
+
   function categoryEmoji(cat) {
     const map = {
       cultura: "🏛️",
@@ -299,9 +312,11 @@
               .map((spot) => {
                 const isFav = Boolean(state.favorites[spot.id]);
                 const isVisited = Boolean(state.visited[spot.id]);
+                const boughtInfo = getBoughtTicketInfoForSpot(spot.id);
                 return `
                   <article class="spot-card ${isVisited ? "is-visited" : ""}">
                     <div class="spot-badges">
+                      ${boughtInfo ? `<span class="bought-pill">🎟️ Entrada comprada${boughtInfo.time ? " · " + escapeHtml(boughtInfo.time) : ""}</span>` : ""}
                       ${spot.fromExcel ? '<span class="excel-pill">📋 Del Excel</span>' : ""}
                       <span class="cat-badge">${categoryEmoji(spot.category)} ${spot.categoryLabel}</span>
                       <span class="walk-badge">🚶 ${spot.walkFromHotel}</span>
@@ -917,29 +932,38 @@
 
       activeRouteSpots.forEach((s, idx) => {
         const stepNumber = idx + 1;
+        const boughtInfo = getBoughtTicketInfoForSpot(s.id);
         let pinIcon;
-        let zOffset = 300;
+        let zOffset = boughtInfo ? 580 : 300;
 
         if (s.landmarkArt && LANDMARK_SVGS[s.landmarkArt]) {
-          zOffset = 500;
+          zOffset = boughtInfo ? 600 : 500;
           const labelText = s.shortLabel || s.name.split("(")[0].trim();
           const stepBadgeHtml = selectedDay ? `<span class="route-step-badge-pin">${stepNumber}</span>` : "";
+          const medalClasses = [
+            "landmark-medal",
+            s.fromExcel ? "is-excel" : "",
+            boughtInfo ? "is-bought" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+          const labelBg = boughtInfo ? ' style="background:#2E6B57;"' : "";
           pinIcon = L.divIcon({
             className: "custom-pin",
             html: `
               <div class="landmark-pin-wrap">
-                <div class="landmark-medal ${s.fromExcel ? "is-excel" : ""}">
+                <div class="${medalClasses}">
                   ${LANDMARK_SVGS[s.landmarkArt]}
                   ${stepBadgeHtml}
                 </div>
-                <span class="landmark-label">${selectedDay ? stepNumber + ". " : ""}${labelText}</span>
+                <span class="landmark-label"${labelBg}>${boughtInfo ? "🎟️ " : ""}${selectedDay ? stepNumber + ". " : ""}${labelText}${boughtInfo && boughtInfo.time ? " (" + escapeHtml(boughtInfo.time) + ")" : ""}</span>
               </div>
             `,
-            iconSize: [120, 68],
-            iconAnchor: [60, 24]
+            iconSize: [140, 68],
+            iconAnchor: [70, 24]
           });
         } else {
-          const bg = selectedDay ? "#1E2A3A" : s.fromExcel ? "#1E2A3A" : "#2E6B57";
+          const bg = boughtInfo ? "#2E6B57" : selectedDay ? "#1E2A3A" : s.fromExcel ? "#1E2A3A" : "#2E6B57";
           pinIcon = L.divIcon({
             className: "custom-pin",
             html: `<div style="background:${bg};color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${stepNumber}</div>`,
@@ -951,7 +975,7 @@
         const m = L.marker([s.lat, s.lng], { icon: pinIcon, zIndexOffset: zOffset })
           .addTo(markersLayer)
           .bindPopup(
-            `<strong>${selectedDay ? "Paso " + stepNumber + ": " : stepNumber + ". "}${s.name}</strong><br>${s.dayLabel} · 🚶 ${s.walkFromHotel}${s.metro ? `<br>🚇 ${s.metro}` : ""}<br><a href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener" style="color:#1E2A3A;font-weight:700;">Cómo llegar en Google Maps →</a>`
+            `<strong>${selectedDay ? "Paso " + stepNumber + ": " : stepNumber + ". "}${s.name}</strong>${boughtInfo ? `<br><span style="color:#2E6B57;font-weight:700;">🎟️ Entrada comprada${boughtInfo.time ? " · Hora: " + escapeHtml(boughtInfo.time) : ""}</span>` : ""}<br>${s.dayLabel} · 🚶 ${s.walkFromHotel}${s.metro ? `<br>🚇 ${s.metro}` : ""}<br><a href="${mapsUrl(s.mapsQuery)}" target="_blank" rel="noopener" style="color:#1E2A3A;font-weight:700;">Cómo llegar en Google Maps →</a>`
           );
         markersByKey["spot-" + s.id] = m;
         bounds.push([s.lat, s.lng]);
@@ -1005,6 +1029,7 @@
             : `~${totalKm.toFixed(1)} km totales (~${Math.max(10, Math.round(totalKm * 14))} min caminando repartidos en el día)`;
 
         const gmapsRouteUrl = buildGoogleMapsRouteUrl(hotel, activeSpots);
+        const boughtCountToday = spots.filter((s) => Boolean(getBoughtTicketInfoForSpot(s.id))).length;
         const hasCustomOrder =
           Boolean(state.dayRouteOrder[routeKey]) ||
           spots.some((s) => Boolean(state.omittedSpots[s.id]));
@@ -1016,11 +1041,17 @@
             </div>
             <div class="route-summary-meta">
               ${activeSpots.length} parada${activeSpots.length === 1 ? "" : "s"} activa${activeSpots.length === 1 ? "" : "s"} desde el hotel · ${distText}
+              ${boughtCountToday > 0 ? `<br><strong style="color:#2E6B57;">🎟️ ${boughtCountToday} parada${boughtCountToday === 1 ? "" : "s"} con entrada ya comprada en este día</strong>` : ""}
             </div>
             <div class="route-summary-actions">
               <a class="btn-action btn-maps" href="${gmapsRouteUrl}" target="_blank" rel="noopener">
                 🗺️ Abrir ruta en Google Maps
               </a>
+              ${
+                boughtCountToday > 0
+                  ? `<button type="button" id="btn-prioritize-bought" class="btn-action">🎟️ Ajustar por entradas</button>`
+                  : ""
+              }
               ${
                 hasCustomOrder
                   ? `<button type="button" id="btn-reset-route" class="btn-action">↺ Orden sugerido</button>`
@@ -1029,6 +1060,31 @@
             </div>
           </div>
         `;
+
+        const prioritizeBtn = document.getElementById("btn-prioritize-bought");
+        if (prioritizeBtn) {
+          prioritizeBtn.addEventListener("click", () => {
+            const withMeta = spots.map((s, originalIdx) => {
+              const info = getBoughtTicketInfoForSpot(s.id);
+              if (info) delete state.omittedSpots[s.id]; // Asegurar que las entradas compradas estén incluidas
+              return {
+                id: s.id,
+                bought: Boolean(info),
+                time: info && info.time ? info.time : "99:99",
+                originalIdx
+              };
+            });
+            withMeta.sort((a, b) => {
+              if (a.bought !== b.bought) return a.bought ? -1 : 1;
+              if (a.bought && b.bought && a.time !== b.time) return a.time.localeCompare(b.time);
+              return a.originalIdx - b.originalIdx;
+            });
+            state.dayRouteOrder[routeKey] = withMeta.map((x) => x.id);
+            saveState();
+            showToast("Cronograma ajustado con tus entradas compradas 🎟️");
+            updateMapForCity(mapCityId);
+          });
+        }
 
         const resetBtn = document.getElementById("btn-reset-route");
         if (resetBtn) {
@@ -1064,16 +1120,22 @@
 
       spots.forEach((s, idx) => {
         const isOmitted = Boolean(state.omittedSpots[s.id]);
+        const boughtInfo = getBoughtTicketInfoForSpot(s.id);
         if (!isOmitted) activeCounter++;
         const stepLabel = isOmitted ? "—" : String(activeCounter);
-        const slot = isOmitted ? "Omitido hoy" : getSuggestedTimeSlot(activeCounter - 1, totalActive);
+        const slot = isOmitted
+          ? "Omitido hoy"
+          : boughtInfo && boughtInfo.time
+          ? `🎟️ Entrada ${escapeHtml(boughtInfo.time)}`
+          : getSuggestedTimeSlot(activeCounter - 1, totalActive);
 
         items.push(`
-          <div class="route-step-card ${isOmitted ? "is-omitted" : ""}" data-focus-key="spot-${s.id}">
+          <div class="route-step-card ${isOmitted ? "is-omitted" : ""} ${boughtInfo && !isOmitted ? "is-bought-step" : ""}" data-focus-key="spot-${s.id}">
             <div class="route-step-main">
-              <span class="route-step-num">${stepLabel}</span>
+              <span class="route-step-num" ${boughtInfo && !isOmitted ? 'style="background:#2E6B57;"' : ""}>${stepLabel}</span>
               <div class="route-step-body">
                 <span class="route-step-slot">${slot}</span>
+                ${boughtInfo ? `<span class="bought-pill" style="margin-left:4px;">🎟️ Comprada</span>` : ""}
                 <span class="route-step-name">${s.landmarkArt ? "✨ " : ""}${s.name} ${s.fromExcel ? "📋" : ""}</span>
                 <span class="route-step-sub">🚶 ${s.walkFromHotel}${s.metro ? ` · 🚇 ${s.metro}` : ""}</span>
               </div>
@@ -1201,6 +1263,7 @@
     container.innerHTML = TRIP_DATA.tickets
       .map((t) => {
         const isBought = Boolean(state.boughtTickets[t.id]);
+        const savedTime = (state.ticketTimes && state.ticketTimes[t.id]) || "";
         return `
           <article class="ticket-card ${isBought ? "bought" : ""}">
             <div class="ticket-top">
@@ -1212,6 +1275,18 @@
               ${t.closedNote}
             </div>
             <div class="ticket-reminder">🗓️ ${t.excelReminder}</div>
+            <div class="ticket-time-row">
+              <label for="time-${t.id}">⏰ Hora reservada:</label>
+              <input
+                type="text"
+                id="time-${t.id}"
+                class="ticket-time-input"
+                data-ticket-time="${t.id}"
+                value="${escapeHtml(savedTime)}"
+                placeholder="ej. 09:30"
+                maxlength="16"
+              />
+            </div>
             <div class="ticket-actions">
               <button type="button" class="btn-action btn-visit ${isBought ? "active" : ""}" data-ticket-id="${t.id}">
                 ${isBought ? "✓ Ya comprada" : "○ Marcar comprada"}
@@ -1230,8 +1305,21 @@
         const id = btn.dataset.ticketId;
         state.boughtTickets[id] = !state.boughtTickets[id];
         saveState();
-        showToast(state.boughtTickets[id] ? "¡Entrada marcada como comprada! 🎟️" : "Entrada pendiente");
+        showToast(state.boughtTickets[id] ? "¡Marcada como comprada! Ya destaca en el Mapa 🎟️" : "Entrada pendiente");
         renderTickets();
+        renderDays();
+        if (leafletMap) updateMapForCity(mapCityId);
+      });
+    });
+
+    container.querySelectorAll("[data-ticket-time]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const id = input.dataset.ticketTime;
+        state.ticketTimes[id] = input.value.trim();
+        saveState();
+        showToast("Hora guardada y sincronizada en el mapa ⏰");
+        renderDays();
+        if (leafletMap) updateMapForCity(mapCityId);
       });
     });
   }

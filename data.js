@@ -207,6 +207,7 @@ const TRIP_DATA = {
   tickets: [
     {
       id: "tkt-versalles",
+      spotIds: ["par-versalles"],
       name: "Palacio de Versalles (Passport)",
       city: "París (Vie 18 o Sáb 19 dic)",
       price: "€42",
@@ -218,6 +219,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-louvre",
+      spotIds: ["par-louvre"],
       name: "Museo del Louvre",
       city: "París (Dom 20 dic)",
       price: "€32",
@@ -229,6 +231,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-eiffel",
+      spotIds: ["par-eiffel", "par-eiffel-dia"],
       name: "Torre Eiffel",
       city: "París (Jue 17 – Sáb 19 dic)",
       price: "€36,70",
@@ -240,6 +243,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-notredame",
+      spotIds: ["par-notredame", "par-sainte-chapelle"],
       name: "Catedral de Notre Dame + Sainte-Chapelle",
       city: "París (Vie 18 / Sáb 19 dic)",
       price: "Gratis / ~€13",
@@ -251,6 +255,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-sagrada",
+      spotIds: ["bcn-sagrada"],
       name: "Basílica de la Sagrada Familia",
       city: "Barcelona (Lun 14 o Mar 15 dic)",
       price: "~€26 – €36",
@@ -262,6 +267,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-parkguell",
+      spotIds: ["bcn-parkguell"],
       name: "Park Güell (Zona Monumental)",
       city: "Barcelona (Mar 15 o Mié 16 dic)",
       price: "€18",
@@ -273,6 +279,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-estadio",
+      spotIds: ["bcn-campnou"],
       name: "Estadio FC Barcelona (Camp Nou / Tour)",
       city: "Barcelona (Mié 16 dic)",
       price: "€69",
@@ -284,6 +291,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-venecia",
+      spotIds: ["ven-basilica", "ven-ducal", "ven-fondaco"],
       name: "Basílica San Marcos + Palacio Ducal + Fondaco",
       city: "Venecia (Mar 22 y Mié 23 dic)",
       price: "~€30 / Gratis",
@@ -295,6 +303,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-coliseo",
+      spotIds: ["rom-coliseo"],
       name: "Coliseo + Foro Romano + Palatino (26 dic)",
       city: "Roma (Sáb 26 dic)",
       price: "€18 / €24 Arena",
@@ -306,6 +315,7 @@ const TRIP_DATA = {
     },
     {
       id: "tkt-madrid",
+      spotIds: ["mad2-prado", "mad2-palacio", "mad2-flamenco"],
       name: "Museo del Prado + Palacio Real + Tablao Flamenco",
       city: "Madrid (Lun 28 y Mar 29 dic)",
       price: "€15 / €18",
