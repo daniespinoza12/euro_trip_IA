@@ -409,6 +409,11 @@
           <h3 class="hotel-name">${h.name}</h3>
           <div class="hotel-dates">📅 ${h.dates}</div>
           <p class="hotel-address">📍 ${h.address}</p>
+          ${
+            h.pendingPayment
+              ? `<div class="hotel-payment-alert">💶 <strong>Pago pendiente al llegar:</strong> ${h.pendingPayment}</div>`
+              : ""
+          }
           <p class="hotel-why">${h.whyGreat}</p>
           ${
             h.nearestMetro
@@ -460,90 +465,90 @@
     return fullDay ? fullDay.date : cityDays[0].date;
   }
 
-  // Planes alternativos curados por ciudad (se combinan con el Plan Clásico de cada día)
+  // Planes alternativos curados por ciudad (sincronizados con el último Excel)
   const CITY_ALT_PLANS = {
     "madrid-1": {
       relaxed: {
         label: "🌿 Plan 2: Suave",
-        subtitle: "Solo cena cerca del hotel",
-        title: "Noche tranquila anti jet-lag",
-        spotIds: ["mad1-letras"]
+        subtitle: "Retiro + cena Barrio Letras",
+        title: "Paseo suave anti jet-lag cerca del hotel",
+        spotIds: ["mad1-prado-walk", "mad1-letras"]
       },
       explorer: {
-        label: "🧭 Plan 3: Parque + Tapas",
-        subtitle: "Retiro al atardecer y tapas",
-        title: "Paseo verde y primeras tapas",
-        spotIds: ["mad1-prado-walk", "mad1-letras"]
+        label: "🎄 Plan 3: Full Luces",
+        subtitle: "Retiro, Sol, Plaza Mayor y tapas",
+        title: "Circuito completo de 18h por el Madrid navideño",
+        spotIds: ["mad1-prado-walk", "mad1-sol-mayor", "mad1-letras"]
       }
     },
     "barcelona": {
       relaxed: {
-        label: "🌿 Plan 2: Suave",
-        subtitle: "Plano, cafés y arquitectura",
+        label: "🌿 Plan 2: Modernista",
+        subtitle: "Sagrada, Sant Pau y Paseo Gracia",
         title: "Eixample plano sin cuestas + El Nacional",
         spotIds: ["bcn-sagrada", "bcn-santpau", "bcn-paseo-gracia", "bcn-ciutat-comtal"]
       },
       explorer: {
         label: "🧭 Plan 3: Mar y Gótico",
-        subtitle: "Boquería, Born y playa",
-        title: "Mercado, barrios históricos y brisa marina",
-        spotIds: ["bcn-boqueria", "bcn-fira-santa-llucia", "bcn-born", "bcn-barceloneta"]
+        subtitle: "Gótico, Born, Boquería y playa",
+        title: "Barrios históricos, mercado y brisa marina",
+        spotIds: ["bcn-fira-santa-llucia", "bcn-born", "bcn-boqueria", "bcn-barceloneta"]
       }
     },
     "paris": {
       relaxed: {
         label: "🌿 Plan 2: Suave",
-        subtitle: "Bistrós, Torre Eiffel y Sena",
+        subtitle: "Inválidos, Eiffel, Sena y Rue Cler",
         title: "París clásico a paso lento cerca del hotel",
-        spotIds: ["par-ruecler", "par-eiffel", "par-sena", "par-invalides"]
+        spotIds: ["par-invalides-ext", "par-eiffel", "par-sena", "par-ruecler"]
       },
       explorer: {
         label: "🎄 Plan 3: Navidad",
-        subtitle: "Luces, mercados y vitrinas",
-        title: "Ruta navideña: Galeries, Tullerías y Campos Elíseos",
-        spotIds: ["par-galeries", "par-tullerias", "par-campos", "par-eiffel"]
+        subtitle: "Tullerías, Galeries y Campos Elíseos",
+        title: "Ruta navideña: mercados, cúpula y luces",
+        spotIds: ["par-tullerias", "par-galeries", "par-campos", "par-arco"]
       }
     },
     "venecia": {
       relaxed: {
         label: "🌿 Plan 2: A pie",
-        subtitle: "San Marcos, café y librería",
-        title: "Venecia sin apuro a pasos del alojamiento",
+        subtitle: "San Marcos, Florian, Acqua Alta",
+        title: "Venecia sin apuro a pasos de Ca' Brighella",
         spotIds: ["ven-sanmarcos-noche", "ven-florian", "ven-acqua-alta", "ven-rialto", "ven-cicchetti"]
       },
       explorer: {
-        label: "⛴️ Plan 3: Islas",
-        subtitle: "Gran Canal, Murano y Burano",
-        title: "Venecia por agua: islas de colores y Dorsoduro",
-        spotIds: ["ven-vaporetto", "ven-murano", "ven-burano", "ven-dorsoduro"]
+        label: "⛴️ Plan 3: Murano + Agua",
+        subtitle: "Murano, Cannaregio, Fondaco y Góndola",
+        title: "Cristal soplado, canales tranquilos y góndola",
+        spotIds: ["ven-murano", "ven-cannaregio", "ven-fondaco", "ven-dorsoduro"]
       }
     },
     "roma": {
       relaxed: {
         label: "🌿 Plan 2: Plazas",
         subtitle: "100% plano junto al Panteón",
-        title: "Plazas, fuentes, gelato y cafés históricos",
-        spotIds: ["rom-panteon", "rom-tazza", "rom-navona", "rom-trevi", "rom-espana"]
+        title: "Panteón, Navona, Fontana di Trevi y Plaza España",
+        spotIds: ["rom-panteon", "rom-navona", "rom-trevi", "rom-espana"]
       },
       explorer: {
         label: "🏛️ Plan 3: Historia",
-        subtitle: "Coliseo, Monti y Trastevere",
+        subtitle: "Coliseo, Monti, Venezia y Trastevere",
         title: "Roma Imperial y cierre bohemio en Trastevere",
-        spotIds: ["rom-coliseo", "rom-venezia", "rom-monti", "rom-trastevere"]
+        spotIds: ["rom-coliseo", "rom-monti", "rom-venezia", "rom-trastevere"]
       }
     },
     "madrid-2": {
       relaxed: {
         label: "🎄 Plan 2: Navideño",
-        subtitle: "Sol, San Miguel y churros",
+        subtitle: "San Miguel, Sol, San Ginés y Gran Vía",
         title: "Luces de Navidad, tapas y chocolate caliente",
-        spotIds: ["mad2-plazamayor", "mad2-sanmiguel", "mad2-sangines", "mad2-granvia"]
+        spotIds: ["mad2-sanmiguel", "mad2-plazamayor", "mad2-sangines", "mad2-granvia"]
       },
       explorer: {
-        label: "🏛️ Plan 3: Arte y Retiro",
-        subtitle: "Prado, Retiro y Palacio",
-        title: "Grandes clásicos madrileños y cena de despedida",
-        spotIds: ["mad2-prado", "mad2-retiro", "mad2-palacio", "mad2-despedida"]
+        label: "💃 Plan 3: Arte y Flamenco",
+        subtitle: "Prado, Retiro, Palacio y Tablao",
+        title: "Grandes clásicos madrileños y noche flamenca",
+        spotIds: ["mad2-prado", "mad2-retiro", "mad2-palacio", "mad2-flamenco"]
       }
     }
   };

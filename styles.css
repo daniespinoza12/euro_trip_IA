@@ -753,6 +753,18 @@ button {
   margin-bottom: 14px;
 }
 
+.hotel-payment-alert {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #8A2C1E;
+  background: var(--terracotta-soft);
+  border: 1.5px solid #E8B4A8;
+  border-left: 4px solid var(--terracotta);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
 .hotel-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
