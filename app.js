@@ -8,6 +8,7 @@
   let activeView = "itinerario";
   let selectedCity = "all";
   let selectedCategory = "all";
+  let checklistFilter = "all";
   let mapCityId = "barcelona";
   let showMetros = true;
   let leafletMap = null;
@@ -49,13 +50,15 @@
           fontLevel: parsed.fontLevel || 0, // 0 = normal, 1 = large, 2 = xlarge
           favorites: parsed.favorites || {},
           visited: parsed.visited || {},
-          boughtTickets: parsed.boughtTickets || {}
+          boughtTickets: parsed.boughtTickets || {},
+          checkedItems: parsed.checkedItems || {},
+          customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : []
         };
       }
     } catch (e) {
       // Ignorar si localStorage no está disponible
     }
-    return { fontLevel: 0, favorites: {}, visited: {}, boughtTickets: {} };
+    return { fontLevel: 0, favorites: {}, visited: {}, boughtTickets: {}, checkedItems: {}, customChecklist: [] };
   }
 
   function saveState() {
@@ -736,6 +739,160 @@
       .join("");
   }
 
+  // ---------- Vista Checklist ----------
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getAllChecklistGroups() {
+    const groups = [];
+    if (state.customChecklist.length > 0) {
+      groups.push({
+        id: "custom",
+        icon: "📝",
+        title: "Agregados por nosotros",
+        isCustom: true,
+        items: state.customChecklist
+      });
+    }
+    return groups.concat(TRIP_DATA.checklistGroups || []);
+  }
+
+  function setupChecklistControls() {
+    const form = document.getElementById("checklist-add-form");
+    const input = document.getElementById("checklist-new-input");
+    if (form && input) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        const newItem = {
+          id: "custom-" + Date.now(),
+          text: text
+        };
+        state.customChecklist.unshift(newItem);
+        saveState();
+        input.value = "";
+        showToast("Agregado a tu checklist ✅");
+        renderChecklist();
+      });
+    }
+
+    const filterRow = document.getElementById("checklist-filter-row");
+    if (filterRow) {
+      filterRow.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          checklistFilter = btn.dataset.chkFilter;
+          filterRow.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b === btn));
+          renderChecklist();
+        });
+      });
+    }
+  }
+
+  function renderChecklist() {
+    const groups = getAllChecklistGroups();
+    let totalItems = 0;
+    let doneItems = 0;
+
+    groups.forEach((g) => {
+      g.items.forEach((item) => {
+        totalItems++;
+        if (state.checkedItems[item.id]) doneItems++;
+      });
+    });
+
+    const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+    const progressEl = document.getElementById("checklist-progress");
+    if (progressEl) {
+      progressEl.innerHTML = `
+        <div>Listo para viajar: <strong>${doneItems} de ${totalItems}</strong> (${pct}%)</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${pct}%"></div>
+        </div>
+      `;
+    }
+
+    const container = document.getElementById("checklist-container");
+    if (!container) return;
+
+    const groupHtmls = [];
+    groups.forEach((g) => {
+      const groupDone = g.items.filter((i) => state.checkedItems[i.id]).length;
+      const visibleItems = g.items.filter((item) => {
+        const isDone = Boolean(state.checkedItems[item.id]);
+        if (checklistFilter === "pending") return !isDone;
+        if (checklistFilter === "done") return isDone;
+        return true;
+      });
+
+      if (visibleItems.length === 0) return;
+
+      groupHtmls.push(`
+        <section class="checklist-group-card">
+          <div class="checklist-group-head">
+            <h3 class="checklist-group-title">${g.icon} ${g.title}</h3>
+            <span class="checklist-group-count">${groupDone}/${g.items.length}</span>
+          </div>
+          <div class="checklist-items">
+            ${visibleItems
+              .map((item) => {
+                const isDone = Boolean(state.checkedItems[item.id]);
+                return `
+                  <div class="checklist-row ${isDone ? "is-checked" : ""}" data-chk-id="${item.id}" role="checkbox" aria-checked="${isDone}" tabindex="0">
+                    <span class="checklist-box" aria-hidden="true">${isDone ? "✓" : ""}</span>
+                    <span class="checklist-text">${escapeHtml(item.text)}</span>
+                    ${
+                      g.isCustom
+                        ? `<button type="button" class="btn-delete-custom" data-del-custom="${item.id}" aria-label="Eliminar ítem" title="Eliminar">✕</button>`
+                        : ""
+                    }
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+      `);
+    });
+
+    if (groupHtmls.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p><strong>${checklistFilter === "pending" ? "¡Excelente! No queda nada pendiente." : "Aún no has marcado elementos como listos."}</strong></p>
+        </div>
+      `;
+    } else {
+      container.innerHTML = groupHtmls.join("");
+    }
+
+    container.querySelectorAll("[data-chk-id]").forEach((row) => {
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("[data-del-custom]")) return;
+        const id = row.dataset.chkId;
+        state.checkedItems[id] = !state.checkedItems[id];
+        saveState();
+        renderChecklist();
+      });
+    });
+
+    container.querySelectorAll("[data-del-custom]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.delCustom;
+        state.customChecklist = state.customChecklist.filter((i) => i.id !== id);
+        delete state.checkedItems[id];
+        saveState();
+        showToast("Elemento eliminado");
+        renderChecklist();
+      });
+    });
+  }
+
   // ---------- Inicialización ----------
   function init() {
     setupFontControls();
@@ -748,6 +905,8 @@
     setupMetroToggle();
     renderTickets();
     renderTips();
+    setupChecklistControls();
+    renderChecklist();
   }
 
   document.addEventListener("DOMContentLoaded", init);

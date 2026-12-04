@@ -116,6 +116,36 @@
       </div>
       <div id="tips-container" class="cards-stack"></div>
     </section>
+
+    <!-- VISTA 5: CHECKLIST DE VIAJE -->
+    <section id="view-checklist" class="view" aria-label="Checklist de cosas por llevar y hacer">
+      <div class="section-intro">
+        <h2>Checklist del Viaje</h2>
+        <p>Todo lo que puede faltar antes de salir y qué llevar en la maleta para diciembre. Se guarda automáticamente en tu teléfono.</p>
+      </div>
+
+      <div id="checklist-progress" class="tickets-progress"></div>
+
+      <form id="checklist-add-form" class="checklist-add-form">
+        <input
+          type="text"
+          id="checklist-new-input"
+          class="checklist-input"
+          placeholder="Agregar algo que falte (ej. lentes de sol, cargador reloj)..."
+          aria-label="Agregar nuevo elemento al checklist"
+          maxlength="140"
+        />
+        <button type="submit" class="btn-add-item">➕ Agregar</button>
+      </form>
+
+      <div class="chip-row checklist-filter-row" id="checklist-filter-row">
+        <button type="button" class="chip active" data-chk-filter="all">Todos</button>
+        <button type="button" class="chip" data-chk-filter="pending">⏳ Pendientes</button>
+        <button type="button" class="chip" data-chk-filter="done">✓ Listos</button>
+      </div>
+
+      <div id="checklist-container" class="cards-stack"></div>
+    </section>
   </main>
 
   <!-- Barra de navegación inferior fija (estilo app móvil) -->
@@ -135,6 +165,10 @@
     <button type="button" class="nav-item" data-view="entradas">
       <span class="nav-icon" aria-hidden="true">🎟️</span>
       <span class="nav-label">Entradas</span>
+    </button>
+    <button type="button" class="nav-item" data-view="checklist">
+      <span class="nav-icon" aria-hidden="true">✅</span>
+      <span class="nav-label">Checklist</span>
     </button>
   </nav>
 

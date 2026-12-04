@@ -1551,5 +1551,74 @@ const TRIP_DATA = {
       title: "Trenes con equipaje",
       text: "Lleven maletas medianas fáciles de subir a los compartimentos del tren. En Atocha y Barcelona-Sants hay control de equipaje tipo aeropuerto (llegar 30-40 min antes); en Italia y Francia se sube directo al andén (llegar 20-25 min antes)."
     }
+  ],
+
+  checklistGroups: [
+    {
+      id: "docs",
+      icon: "📄",
+      title: "Documentos, Trámites y Dinero",
+      items: [
+        { id: "chk-pasaporte", text: "Pasaportes vigentes (mínimo 6 meses desde el regreso) + foto guardada en el celular" },
+        { id: "chk-seguro", text: "Seguro de viaje obligatorio (cobertura Schengen ≥ €30.000) con póliza en PDF e impresa" },
+        { id: "chk-etias", text: "Revisar si aplica autorización ETIAS para chilenos a fines de 2026" },
+        { id: "chk-bancos", text: "Avisar viaje a los bancos y activar tarjetas de crédito/débito para compras en Europa" },
+        { id: "chk-euros", text: "Llevar algo de efectivo en Euros (€200–€300 en billetes chicos para cafés, taxis y propinas)" },
+        { id: "chk-esim", text: "Internet en el celular (eSIM Europa o plan roaming) para usar Google Maps y esta app" },
+        { id: "chk-pdfs", text: "Carpeta offline en el celular con reservas de vuelos, trenes y los 6 hoteles" }
+      ]
+    },
+    {
+      id: "reservas",
+      icon: "🗓️",
+      title: "Reservas Clave que Pueden Faltar",
+      items: [
+        { id: "chk-cena24", text: "Reservar cena de Nochebuena (24 dic en Roma) — ¡se llena semanas antes!" },
+        { id: "chk-cena25", text: "Reservar almuerzo o cena de Navidad (25 dic en Roma)" },
+        { id: "chk-checkin-apt", text: "Coordinar hora de llegada por WhatsApp con Eve Luxury Apartments (Roma) y depto Puerta del Sol (Madrid)" },
+        { id: "chk-ent-sep", text: "Revisar entradas en SEPTIEMBRE (Versalles, Louvre y Torre Eiffel según el Excel)" },
+        { id: "chk-ent-bcn", text: "Comprar Sagrada Familia (2 meses antes), Park Güell y Estadio Barça" },
+        { id: "chk-ent-coliseo", text: "Comprar Coliseo + Foro Romano exactamente el 26 de noviembre (30 días antes)" },
+        { id: "chk-notredame", text: "Sacar horario gratuito de Notre Dame online (2 a 3 días antes del 18 dic)" }
+      ]
+    },
+    {
+      id: "ropa",
+      icon: "🧥",
+      title: "Ropa de Invierno (3°C a 13°C en diciembre)",
+      items: [
+        { id: "chk-termica", text: "Primera capa térmica liviana (polera y calza/pantalón térmico para los días más fríos)" },
+        { id: "chk-parka", text: "Parka o abrigo cortaviento/impermeable cómodo (fácil de sacar en trenes y museos)" },
+        { id: "chk-guantes", text: "Gorro, bufanda y guantes (ojalá táctiles para sacar fotos con el celular)" },
+        { id: "chk-zapatillas", text: "Zapatillas muy cómodas y ya amoldadas (ojalá resistentes a lluvia ligera)" },
+        { id: "chk-calcetines", text: "Calcetines abrigados (térmicos o lana merino)" },
+        { id: "chk-paraguas", text: "Paraguas compacto plegable (muy útil en París y Venecia)" },
+        { id: "chk-ropa-vuelo", text: "Ropa holgada y cómoda para el vuelo nocturno de 13 horas" }
+      ]
+    },
+    {
+      id: "tech",
+      icon: "🔌",
+      title: "Tecnología y Enchufes (Europa)",
+      items: [
+        { id: "chk-adaptador", text: "Adaptadores de enchufe europeo Tipo C (2 patas redondas delgadas — sirve en España, Francia e Italia)" },
+        { id: "chk-powerbank", text: "Batería externa (Power Bank) — el frío descarga el celular más rápido al usar mapa y fotos" },
+        { id: "chk-cargador", text: "Cargador múltiple USB y cables para cargar varios teléfonos en el hotel" },
+        { id: "chk-audifonos", text: "Audífonos para el vuelo de 13h y para audioguías (Sagrada Familia, Louvre, Versalles)" }
+      ]
+    },
+    {
+      id: "salud",
+      icon: "💊",
+      title: "Salud, Botiquín y Comodidad",
+      items: [
+        { id: "chk-remedios", text: "Medicamentos de uso diario en el equipaje de mano (+3 días extra y copia de receta)" },
+        { id: "chk-botiquin", text: "Botiquín básico: analgésico, antihistamínico, acidez/estómago y parches para ampollas" },
+        { id: "chk-crema", text: "Crema hidratante de manos/cara y bálsamo labial (el frío y la calefacción resecan mucho)" },
+        { id: "chk-almohada", text: "Almohada de cuello, tapones de oídos y antifaz para dormir en el avión" },
+        { id: "chk-mochila", text: "Mochila pequeña o cartera cruzada con cierre seguro para caminar (anti-carteristas en metro)" },
+        { id: "chk-candado", text: "Candados TSA y etiqueta con nombre/teléfono en cada maleta" }
+      ]
+    }
   ]
 };
