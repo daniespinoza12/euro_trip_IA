@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "europa_familia_2026_state_v1";
+  const STORAGE_KEY = "europa_familia_2026_state_v2";
 
   const state = loadState();
   let activeView = "itinerario";
@@ -45,7 +45,20 @@
     retiro: `<svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path d="M10 27c0-9 20-9 20 0v5H10v-5z" fill="#CBE7F5" stroke="#234E7D" stroke-width="1.5"/><path d="M20 18v14M14 21v11M26 21v11" stroke="#234E7D" stroke-width="1.2"/><circle cx="9" cy="21" r="4" fill="#2E7D52"/><circle cx="31" cy="21" r="4" fill="#2E7D52"/></svg>`
   };
 
+  function buildDefaultTicketsState() {
+    const bought = {};
+    const times = {};
+    if (typeof TRIP_DATA !== "undefined" && Array.isArray(TRIP_DATA.tickets)) {
+      TRIP_DATA.tickets.forEach((t) => {
+        if (t.defaultBought) bought[t.id] = true;
+        if (t.confirmedTime) times[t.id] = t.confirmedTime;
+      });
+    }
+    return { bought, times };
+  }
+
   function loadState() {
+    const defaults = buildDefaultTicketsState();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -54,8 +67,8 @@
           fontLevel: parsed.fontLevel || 0, // 0 = normal, 1 = large, 2 = xlarge
           favorites: parsed.favorites || {},
           visited: parsed.visited || {},
-          boughtTickets: parsed.boughtTickets || {},
-          ticketTimes: parsed.ticketTimes || {},
+          boughtTickets: { ...defaults.bought, ...(parsed.boughtTickets || {}) },
+          ticketTimes: { ...defaults.times, ...(parsed.ticketTimes || {}) },
           checkedItems: parsed.checkedItems || {},
           customChecklist: Array.isArray(parsed.customChecklist) ? parsed.customChecklist : [],
           dayRouteOrder: parsed.dayRouteOrder || {},
@@ -69,8 +82,8 @@
       fontLevel: 0,
       favorites: {},
       visited: {},
-      boughtTickets: {},
-      ticketTimes: {},
+      boughtTickets: defaults.bought,
+      ticketTimes: defaults.times,
       checkedItems: {},
       customChecklist: [],
       dayRouteOrder: {},
