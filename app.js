@@ -781,10 +781,15 @@
     });
   }
 
-  function initOrUpdateMap() {
+  function initOrUpdateMap(retryCount) {
     if (typeof L === "undefined") {
+      const tries = retryCount || 0;
+      if (tries < 15) {
+        setTimeout(() => initOrUpdateMap(tries + 1), 250);
+        return;
+      }
       document.getElementById("leaflet-map").innerHTML =
-        '<div style="padding:24px;text-align:center;color:#4A5568;">El mapa interactivo requiere conexión a internet. Puedes usar el cronograma de abajo para abrir cualquier punto o la ruta completa en Google Maps.</div>';
+        '<div style="padding:24px;text-align:center;color:#4A5568;">El mapa interactivo está cargando o requiere conexión a internet. Puedes usar el cronograma de abajo para abrir cualquier punto o la ruta completa en Google Maps.</div>';
       renderMapPlacesList(mapCityId);
       return;
     }
@@ -1602,22 +1607,43 @@
 
   // ---------- Inicialización ----------
   function init() {
-    setupFontControls();
-    setupNavigation();
-    renderCityFilters();
-    setupCategoryFilters();
-    renderDays();
-    renderHotels();
-    mapDayDate = getDefaultDayForCity(mapCityId);
-    renderMapCityChips();
-    renderMapDayChips();
-    renderMapPlanButtons();
-    setupMetroToggle();
-    setupTicketSubtabs();
-    renderTickets();
-    renderTips();
-    setupChecklistControls();
-    renderChecklist();
+    // Asegurar que no quede ningún Service Worker antiguo interfiriendo
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((r) => r.unregister()))
+        .catch(() => {});
+    }
+
+    const steps = [
+      setupFontControls,
+      setupNavigation,
+      renderCityFilters,
+      setupCategoryFilters,
+      renderDays,
+      renderHotels,
+      () => {
+        mapDayDate = getDefaultDayForCity(mapCityId);
+      },
+      renderMapCityChips,
+      renderMapDayChips,
+      renderMapPlanButtons,
+      setupMetroToggle,
+      setupTicketSubtabs,
+      renderTickets,
+      renderTips,
+      setupChecklistControls,
+      renderChecklist
+    ];
+
+    steps.forEach((fn) => {
+      try {
+        fn();
+      } catch (err) {
+        // Evitar que un error aislado bloquee el resto de la app
+        console.error("Error inicializando sección:", err);
+      }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);
